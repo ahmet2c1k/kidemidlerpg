@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="theme-color" content="#120f0d" />
+<title>Kıdem • Türk Mitolojisi RPG (v23)</title>
+<link rel="stylesheet" href="./css/style.css" />
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+</head>
+<body>
+<div id="app">
+  <!-- ==================== CHARACTER SELECTION / CREATION SCREEN ==================== -->
+  <div id="charScreen">
+    <div class="cs-logo">
+      <h1>KIDEM • TÜRK MİTOLOJİSİ RPG</h1>
+      <p>Karakter Seç veya Yeni Savaşçı Oluştur (Sınıf sonradan değiştirilemez)</p>
+    </div>
+
+    <div class="ornate-panel">
+      <div class="panel-head"><span>👤 KAYITLI KARAKTERLER</span><small id="csCount">0/4</small></div>
+      <div id="csCharList" style="display:flex;flex-direction:column;gap:6px;"></div>
+    </div>
+
+    <div class="ornate-panel">
+      <div class="panel-head"><span>✨ YENİ KARAKTER OLUŞTUR</span><small>80 Slot Hesap Deposu Ortak</small></div>
+      <div style="display:flex;flex-direction:column;gap:7px;">
+        <input id="csNewName" class="g-input" maxlength="16" placeholder="Karakter Adı (ör: DarkBlade)" />
+        <div class="cls-pick-grid" id="csClsGrid"></div>
+        <button id="csCreateBtn" class="g-btn gold-cta full">⚔️ Karakteri Oluştur ve Oyuna Gir</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== TOP HEADER (LEFT AVATAR + NAME + STATS) ==================== -->
+  <header id="topHeader">
+    <div class="hdr-main-row">
+      <div class="hdr-left-char">
+        <div id="hdrAvatar" class="hdr-avatar" title="Karakter Seçimine Dön">🛡️</div>
+        <div class="hdr-char-meta">
+          <div class="hdr-name-line">
+            <span id="hdrName">Savaşçı</span>
+            <span id="hdrRR" class="rr-pill">0KD</span>
+            <span id="hdrLoc" class="loc-pill">Ötüken I</span>
+          </div>
+          <div class="hdr-sub-line">
+            <span id="hdrClassLv">Alperen • Sv.1</span>
+          </div>
+        </div>
+      </div>
+      <div class="hdr-right-col">
+        <div class="hdr-btn-row">
+          <button id="btnReset" class="hdr-icon-btn hidden">🎖️ Kıdem</button>
+          <button id="btnCharSwitch" class="hdr-icon-btn">👤</button>
+          <button id="btnQuests" class="hdr-icon-btn">📜 Görev</button><button id="btnSettings" class="hdr-icon-btn">⚙️ Ayarlar</button>
+        </div>
+        <div class="hdr-zen"><span class="zen-coin"></span><span id="hdrZen">15,000 Akçe</span></div>
+      </div>
+    </div>
+    <div id="eventPillsRow" class="event-pills-row hidden"></div>
+  </header>
+
+  <!-- ==================== MAIN SCROLL ==================== -->
+  <div id="middleWrap">
+    <main id="mainScroll">
+      <!-- TAB 1: SEFER -->
+      <section id="tabSefer">
+        <div id="travelCardWrap" class="hidden"></div>
+        <div id="caravanCardWrap" class="hidden"></div>
+
+        <!-- Boss Invasion Fight CTA when in same map -->
+        <div id="crisisWrap" class="hidden"></div>
+        <div id="bossActionWrap" class="hidden"></div>
+        <div id="afkPanelWrap"></div>
+
+        <div class="ornate-panel">
+          <div class="panel-head">
+            <span>⚔️ SEFERLER &amp; AKINLAR</span>
+            <small id="expSlotInfo">0/1</small>
+          </div>
+          <div class="auto-chain-bar">
+            <label style="display:flex;align-items:center;gap:6px;cursor:pointer;font-weight:800;">
+              <input type="checkbox" id="chkAutoChain" />
+              <span>🔁 Otomatik Zincirleme</span>
+            </label>
+            <small class="muted">İksir/HP bitince veya çanta dolunca durur</small>
+          </div>
+          <!-- Auto-Loot Filter -->
+          <div class="loot-filter-row">
+            <strong class="gold" style="width:100%;font-size:9px;">🎒 Otomatik Toplama Filtresi:</strong>
+            <label><input type="checkbox" id="lfNormal" /> Normal Eşya</label>
+            <label><input type="checkbox" id="lfExc" checked /> <span class="exc">Kutlu</span></label>
+            <label><input type="checkbox" id="lfJewel" checked /> Cevher/Sandık</label>
+            <label><input type="checkbox" id="lfPot" checked /> İksir/Tomar</label>
+          </div>
+
+          <div id="activeExpList"></div>
+          <button id="btnNewExp" class="g-btn gold-cta full">+ Bulunduğun Bölgede Sefer Başlat</button>
+        </div>
+
+        <div class="ornate-panel">
+          <div class="panel-head">
+            <span>📜 SON RAPORLAR <small>(Savaş Kayıtlı)</small></span>
+            <button class="g-btn sm" data-goto="rapor">Tümü</button>
+          </div>
+          <div id="recentReports"></div>
+        </div>
+      </section>
+
+      <!-- TAB 2: KÖY / KARARGAH & DÜNYA HARİTASI -->
+      <section id="tabKoy" class="hidden">
+        <div class="tab-pills">
+          <div class="tab-pill active" data-ktab="hq">🏰 Karargah</div>
+          <div class="tab-pill" data-ktab="world">🗺️ Dünya Haritası</div>
+        </div>
+
+        <!-- Subpage 1: Single-View Castle HQ / Outpost -->
+        <div id="kPane_hq">
+          <div id="lorenciaPanel" class="ornate-panel" style="padding:5px;">
+            <div class="panel-head" style="margin-bottom:5px;padding:2px 4px 5px;">
+              <span>🏰 ÖTÜKEN OBA KARARGAHI <small>(Başkent)</small></span>
+              <small class="gold">Tüm Binalar Tek Ekranda</small>
+            </div>
+            <div class="village-stage" id="villageStage">
+              <img class="stage-bg" id="imgVillageBg" />
+              <div class="bldg-pin" data-bldg="alchemy" style="left:49%;top:18%;"><div class="bldg-pin-name">🧪 Otacı Umay</div><div class="bldg-pin-lv" id="blv_alchemy">İksirci Sv.1</div></div>
+              <div class="bldg-pin" data-bldg="forge" style="left:21%;top:36%;"><div class="bldg-pin-name">🔨 Demirci Kırgız</div><div class="bldg-pin-lv" id="blv_forge">Demirci Sv.1</div></div>
+              <div class="bldg-pin" data-bldg="tower" style="left:79%;top:34%;"><div class="bldg-pin-name">🔮 Bilge Kam Otağı</div><div class="bldg-pin-lv" id="blv_tower">Büyü Sv.1</div></div>
+              <div class="bldg-pin barmaid" data-bldg="barmaid" style="left:50%;top:52%;"><div class="bldg-pin-name">🍺 Şölen Çadırı</div><div class="bldg-pin-lv">Yetenek • Yoldaş • İksir</div></div>
+              <div class="bldg-pin" data-bldg="chaos" style="left:22%;top:76%;"><div class="bldg-pin-name">🌀 Köz Ocağı</div><div class="bldg-pin-lv" id="blv_chaos">Chaos Sv.1</div></div>
+              <div class="bldg-pin" data-bldg="depot" style="left:78%;top:74%;"><div class="bldg-pin-name">📦 Hazine Ambarı (80)</div><div class="bldg-pin-lv" id="blv_depot">Depo Sv.1</div></div>
+              <div class="bldg-pin" data-bldg="camp" style="left:50%;top:84%;"><div class="bldg-pin-name">🌙 Gözcü Otağı</div><div class="bldg-pin-lv" id="blv_camp">Nöbet Sv.1</div></div>
+            </div>
+          </div>
+
+          <div id="nonLorenciaPanel" class="ornate-panel hidden"></div>
+
+          <div id="cqPanel" class="ornate-panel" style="margin-top:6px;">
+            <div class="panel-head"><span>🔨 NPC Yükseltme Kuyruğu</span><small>Kalıcı Pozitif Bufflar</small></div>
+            <div id="cqList"></div>
+          </div>
+        </div>
+
+        <!-- Subpage 2: Classic Single-View World Map with Sub-Zones -->
+        <div id="kPane_world" class="hidden">
+          <div class="ornate-panel" style="padding:6px;">
+            <div class="panel-head" style="margin-bottom:5px;">
+              <span>🗺️ TURAN & ÖTÜKEN DİYARI <small>(18 Bölge)</small></span>
+              <small id="wingSpdLbl">Hız: 1x</small>
+            </div>
+            <div id="continentPulseBar" style="display:flex;justify-content:space-between;gap:4px;background:#100d0a;border:1px solid var(--bronze);border-radius:3px;padding:4px 6px;margin-bottom:5px;font-size:9px;"></div>
+            <div class="continent-svg-wrap" id="continentMapWrap"></div>
+            <div id="quickExpSummary" style="display:flex;align-items:center;justify-content:space-between;background:#120f0c;border:1px solid var(--bronze-d);border-radius:3px;padding:5px 8px;margin-top:6px;font-size:9.5px;"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: KAHRAMAN (Sub-tabs: Ekipman & 40'lı Çanta | Ayrı Statlar & Yetenekler Sayfası) -->
+      <section id="tabKahraman" class="hidden">
+        <div class="tab-pills">
+          <div class="tab-pill active" data-htab="gear">🛡️ Ekipman &amp; Çanta (40)</div>
+          <div class="tab-pill" data-htab="stats">📊 Statlar &amp; Yetenekler</div>
+        </div>
+
+        <!-- Subpage 1: Equipment & Fixed 40-Slot Inventory -->
+        <div id="hPane_gear">
+          <div class="hero-two-col">
+            <div class="hero-pane">
+              <div>
+                <div class="pane-title">Ekipman</div>
+                <div id="eqHierGrid" class="eq-hier-grid" style="margin-top:4px;"></div>
+              </div>
+              <button id="btnHeroSafeFlee" class="g-btn flee-btn full">🏃 KAÇ (Ötüken)</button>
+            </div>
+
+            <div class="hero-pane">
+              <div>
+                <div class="pane-title">Çanta (<span id="invCnt">0</span>/40)</div>
+                <div id="muInvGrid" class="mu-inv-grid" style="margin-top:4px;"></div>
+              </div>
+              <div class="row-2">
+                <button id="btnSellAll" class="g-btn sm" style="flex:1;">Normal Sat</button>
+                <button id="btnSortInv" class="g-btn sm" style="flex:1;">Sırala</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Subpage 2: Dedicated Classic MU Stats & Skills Page -->
+        <div id="hPane_stats" class="hidden">
+          <div class="ornate-panel">
+            <div class="panel-head">
+              <span>📊 KARAKTER STATLARI</span>
+              <div style="display:flex;align-items:center;gap:5px;">
+                <span>Boş: <strong id="freePts" class="gold">0</strong> <small>(<span id="ptsPerLvLbl">5</span>/Lv)</small></span>
+                <button class="g-btn sm" id="bpResetZen" title="25,000 Akçe ile stat sıfırla">🔄 25k</button>
+              </div>
+            </div>
+            <div id="classicStatCards"></div>
+            <div id="kidemInfoBox" style="background:#120e0b;border:1px solid var(--gold);border-radius:4px;padding:6px 7px;margin-top:6px;font-size:9.5px;display:flex;flex-direction:column;gap:4px;"></div>
+            <div class="row-2" style="margin-top:6px;">
+              <button id="btnEvolve" class="g-btn gold-cta sm" style="flex:1;">✨ 2. Sınıf (Sv.70)</button>
+              <button id="btnGrandReset" class="g-btn exc-btn sm" style="flex:1;">🏆 Büyük Kıdem (<span id="grLbl">0</span>BK)</button>
+            </div>
+          </div>
+
+          <div class="ornate-panel" style="margin-top:7px;">
+            <div class="panel-head">
+              <span>⚡ YETENEKLER</span>
+              <small>Şölen Çadırı'den öğrenilir</small>
+            </div>
+            <div id="skillListCol" style="display:flex;flex-direction:column;gap:5px;"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 4: RAPOR -->
+      <section id="tabRapor" class="hidden">
+        <div class="ornate-panel">
+          <div class="panel-head">
+            <span>📜 TÜM SEFER, KERVAN &amp; BAŞBUĞ RAPORLARI</span>
+            <button id="btnClearReps" class="g-btn sm danger">Temizle</button>
+          </div>
+          <div id="allReports"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- ==================== BOTTOM HUD: GOTHIC RECTANGULAR VERTICAL HP/MP + THIN YELLOW TP ==================== -->
+  <footer id="bottomHud">
+    <div class="gothic-vitals-dock">
+      <!-- Gothic Clawed HP Orb -->
+      <div class="mu-orb-wrap" title="Can (HP)">
+        <svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <clipPath id="hpOrbClip"><circle cx="32" cy="32" r="23"/></clipPath>
+            <radialGradient id="hpLiq" cx="42%" cy="35%" r="65%">
+              <stop offset="0%" stop-color="#dc2626"/><stop offset="55%" stop-color="#881313"/><stop offset="100%" stop-color="#3b0606"/>
+            </radialGradient>
+            <radialGradient id="orbGlass" cx="32%" cy="24%" r="50%">
+              <stop offset="0%" stop-color="#ffffff" stop-opacity="0.45"/><stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
+            </radialGradient>
+            <linearGradient id="clawMetal" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#6e5c45"/><stop offset="45%" stop-color="#2b231b"/><stop offset="100%" stop-color="#0f0c0a"/>
+            </linearGradient>
+          </defs>
+          <circle cx="32" cy="32" r="24.5" fill="#090606" stroke="#8a6d3b" stroke-width="1.5"/>
+          <g clip-path="url(#hpOrbClip)">
+            <rect id="hpFillRect" x="8" y="9" width="48" height="46" fill="url(#hpLiq)"/>
+            <ellipse cx="26" cy="21" rx="12" ry="8" fill="url(#orbGlass)"/>
+          </g>
+          <!-- Gothic Dragon Claws gripping the orb -->
+          <path d="M10,44 C4,34 6,20 15,11 C11,18 11,26 14,33 L10,36 Z" fill="url(#clawMetal)" stroke="#b59255" stroke-width="0.9"/>
+          <path d="M54,44 C60,34 58,20 49,11 C53,18 53,26 50,33 L54,36 Z" fill="url(#clawMetal)" stroke="#b59255" stroke-width="0.9"/>
+          <path d="M16,53 C24,60 40,60 48,53 L43,49 C37,53 27,53 21,49 Z" fill="url(#clawMetal)" stroke="#d4af37" stroke-width="1"/>
+          <polygon points="32,3 28,11 32,9 36,11" fill="url(#clawMetal)" stroke="#d4af37" stroke-width="0.8"/>
+        </svg>
+        <div class="mu-orb-txt"><span>CAN</span><span id="hpTxt">260</span></div>
+      </div>
+
+      <div class="vitals-mid">
+        <div id="expTxt" style="font-size:9.5px;font-weight:800;" class="gold">TP 0.0% (0 / 500) • Sv.1</div>
+        <div id="grBuffLine" style="font-size:8.5px;" class="muted">BK: 0 • Kule: Kat 0 • Düello: 0G</div>
+        <div id="hudTravelWrap" class="hidden" style="width:100%;max-width:195px;display:flex;flex-direction:column;gap:2px;margin-top:2px;">
+          <div id="hudTravelTxt" style="font-size:8.5px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;" class="gold"></div>
+          <div class="exp-prog-wrap" style="height:6px;"><div id="hudTravelFill" class="exp-prog-fill" style="width:0%"></div></div>
+        </div>
+      </div>
+
+      <!-- Gothic Clawed MP Orb -->
+      <div class="mu-orb-wrap" title="Ruh (MP)">
+        <svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <clipPath id="mpOrbClip"><circle cx="32" cy="32" r="23"/></clipPath>
+            <radialGradient id="mpLiq" cx="42%" cy="35%" r="65%">
+              <stop offset="0%" stop-color="#2563eb"/><stop offset="55%" stop-color="#1e3a8a"/><stop offset="100%" stop-color="#09112e"/>
+            </radialGradient>
+          </defs>
+          <circle cx="32" cy="32" r="24.5" fill="#06080f" stroke="#8a6d3b" stroke-width="1.5"/>
+          <g clip-path="url(#mpOrbClip)">
+            <rect id="mpFillRect" x="8" y="9" width="48" height="46" fill="url(#mpLiq)"/>
+            <ellipse cx="26" cy="21" rx="12" ry="8" fill="url(#orbGlass)"/>
+          </g>
+          <path d="M10,44 C4,34 6,20 15,11 C11,18 11,26 14,33 L10,36 Z" fill="url(#clawMetal)" stroke="#b59255" stroke-width="0.9"/>
+          <path d="M54,44 C60,34 58,20 49,11 C53,18 53,26 50,33 L54,36 Z" fill="url(#clawMetal)" stroke="#b59255" stroke-width="0.9"/>
+          <path d="M16,53 C24,60 40,60 48,53 L43,49 C37,53 27,53 21,49 Z" fill="url(#clawMetal)" stroke="#d4af37" stroke-width="1"/>
+          <polygon points="32,3 28,11 32,9 36,11" fill="url(#clawMetal)" stroke="#d4af37" stroke-width="0.8"/>
+        </svg>
+        <div class="mu-orb-txt"><span>RUH</span><span id="mpTxt">85</span></div>
+      </div>
+    </div>
+
+    <div class="exp-strip-wrap">
+      <div id="expFill" class="exp-strip-fill" style="width:0%"></div>
+    </div>
+
+    <nav class="nav-bar">
+      <button class="nav-tab" data-tab="koy"><img id="navIco_koy" /><span>KÖY/HARİTA</span></button>
+      <button class="nav-tab active" data-tab="sefer"><img id="navIco_sefer" /><span>SEFER</span></button>
+      <button class="nav-tab" data-tab="kahraman"><img id="navIco_kahraman" /><span>KAHRAMAN</span></button>
+      <button class="nav-tab" data-tab="rapor"><img id="navIco_rapor" /><span>RAPOR <span id="repCountTxt"></span></span></button>
+    </nav>
+  </footer>
+</div>
+
+<div id="modalBg" class="modal-bg hidden"><div id="modalBox" class="modal-box"></div></div>
+<script src="./js/art.js"></script>
+<script src="./js/telegram-bridge.js"></script>
+<script src="./js/game.js"></script>
+</body>
+</html>
