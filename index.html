@@ -1,270 +1,548 @@
 <!DOCTYPE html>
-<html lang="tr">
+<html lang="tr" data-theme="night">
 <head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-<meta name="mobile-web-app-capable" content="yes" />
-<meta name="theme-color" content="#0b0e14" />
-<title>Kıdem • Türk Mitolojisi RPG</title>
-<link rel="stylesheet" href="./css/style.css" />
-<script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Kıdem • Türk Mitolojisi RPG</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    :root {
+      --bg: #0e1015;
+      --surface: #171a22;
+      --surface-2: #202531;
+      --text: #f3efe6;
+      --muted: #9aa2b2;
+      --gold: #d9a441;
+      --gold-soft: rgba(217, 164, 65, 0.18);
+      --border: rgba(217, 164, 65, 0.28);
+      --ok: #38b778;
+      --warn: #e59a3c;
+      --danger: #d9534f;
+      --nav-h: 68px;
+    }
+
+    html[data-theme="day"] {
+      --bg: #f4efe6;
+      --surface: #fffdf9;
+      --surface-2: #efe7d8;
+      --text: #1c1915;
+      --muted: #665e52;
+      --gold: #9f6714;
+      --gold-soft: rgba(159, 103, 20, 0.14);
+      --border: rgba(159, 103, 20, 0.32);
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      padding-bottom: calc(var(--nav-h) + env(safe-area-inset-bottom) + 16px);
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: calc(12px + env(safe-area-inset-top)) 14px 12px;
+      background: color-mix(in srgb, var(--surface) 92%, transparent);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .brand { display: flex; flex-direction: column; gap: 2px; }
+    .brand-title { font-weight: 800; letter-spacing: 0.4px; font-size: 16px; color: var(--gold); }
+    .brand-sub { font-size: 11px; color: var(--muted); }
+
+    .icon-btn {
+      width: 40px; height: 40px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 18px;
+      cursor: pointer;
+    }
+
+    .hud-strip {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      padding: 12px 14px 4px;
+    }
+
+    .hud-pill {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 8px 6px;
+      text-align: center;
+    }
+    .hud-pill .k { font-size: 10px; color: var(--muted); display: block; }
+    .hud-pill .v { font-size: 14px; font-weight: 800; color: var(--gold); }
+
+    main { padding: 10px 14px; display: flex; flex-direction: column; gap: 12px; }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+      box-shadow: inset 0 1px 0 var(--gold-soft);
+    }
+
+    .panel-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+    .panel-title { font-size: 14px; font-weight: 800; letter-spacing: 0.3px; }
+    .badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: var(--gold-soft);
+      color: var(--gold);
+      border: 1px solid var(--border);
+    }
+
+    .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+
+    .btn {
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn.primary {
+      background: linear-gradient(180deg, #e5b452, #b87e1d);
+      color: #141009;
+      border-color: transparent;
+    }
+    .btn.active { border-color: var(--gold); background: var(--gold-soft); color: var(--gold); }
+
+    .region-card {
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-bottom: 8px;
+    }
+    .region-top { display: flex; justify-content: space-between; font-size: 13px; font-weight: 700; }
+    .meter {
+      height: 7px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.08);
+      overflow: hidden;
+      margin: 7px 0;
+    }
+    .meter > i { display: block; height: 100%; background: var(--gold); }
+
+    .flight-bar {
+      margin-top: 8px;
+      padding: 10px;
+      border-radius: 12px;
+      background: var(--surface-2);
+      border: 1px dashed var(--border);
+      font-size: 12px;
+    }
+
+    .envoy-card {
+      border: 1px solid var(--gold);
+      background: var(--gold-soft);
+      border-radius: 14px;
+      padding: 12px;
+    }
+
+    .input {
+      flex: 1;
+      min-width: 150px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 13px;
+    }
+
+    .log-box {
+      font-size: 12px;
+      color: var(--muted);
+      max-height: 140px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .bottom-nav {
+      position: fixed;
+      left: 0; right: 0; bottom: 0;
+      height: calc(var(--nav-h) + env(safe-area-inset-bottom));
+      padding-bottom: env(safe-area-inset-bottom);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      z-index: 30;
+    }
+
+    .nav-btn {
+      background: none;
+      border: none;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 700;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      cursor: pointer;
+    }
+    .nav-btn.active { color: var(--gold); }
+    .nav-btn span:first-child { font-size: 18px; }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.65);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      width: 100%;
+      max-width: 400px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .switch-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: var(--surface-2);
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .hidden { display: none !important; }
+  </style>
 </head>
 <body>
-<div id="app">
-  <!-- KARAKTER SEÇİM / OLUŞTURMA EKRANI -->
-  <div id="charScreen">
-    <div class="cs-logo">
-      <h1>KIDEM • TÜRK MİTOLOJİSİ RPG</h1>
-      <p>Savaşçını seç veya yeni bir destan başlat</p>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-title">⚔️ KIDEM • TÜRK MİTOLOJİSİ RPG</div>
+      <div class="brand-sub" id="tgStatus">Telegram hattı kontrol ediliyor...</div>
     </div>
-
-    <div class="ui-card">
-      <div class="card-head"><span>👤 KAYITLI SAVAŞÇILAR</span><small id="csCount">0/4</small></div>
-      <div id="csCharList" style="display:flex;flex-direction:column;gap:6px;"></div>
-    </div>
-
-    <div class="ui-card">
-      <div class="card-head"><span>✨ YENİ SAVAŞÇI OLUŞTUR</span><small>80 Slot Ortak Ambar</small></div>
-      <div style="display:flex;flex-direction:column;gap:8px;">
-        <input id="csNewName" class="g-input" maxlength="16" placeholder="Savaşçı Adı (ör: BörüHan)" />
-        <div class="cls-pick-grid" id="csClsGrid"></div>
-        <button id="csCreateBtn" class="g-btn gold-cta full">⚔️ Savaşçıyı Oluştur ve Gir</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- ÜST BİLGİ ÇUBUĞU (KOMPAKT & GENİŞ EKRAN) -->
-  <header id="topHeader">
-    <div class="hdr-main-row">
-      <div class="hdr-left-char">
-        <div id="hdrAvatar" class="hdr-avatar" title="Karakter Seçimine Dön">🛡️</div>
-        <div class="hdr-char-meta">
-          <div class="hdr-name-line">
-            <span id="hdrName">Savaşçı</span>
-            <span id="hdrRR" class="rr-pill">0KD</span>
-            <span id="hdrLoc" class="loc-pill">Ötüken I</span>
-          </div>
-          <div class="hdr-sub-line">
-            <span id="hdrClassLv">Alperen • Sv.1</span>
-          </div>
-        </div>
-      </div>
-      <div class="hdr-right-col">
-        <div class="hdr-btn-row">
-          <button id="btnReset" class="hdr-icon-btn hidden" title="Kıdem Yükselt">🎖️</button>
-          <button id="btnCharSwitch" class="hdr-icon-btn" title="Karakter Değiştir">👤</button>
-          <button id="btnQuests" class="hdr-icon-btn" title="Görevler">📜</button>
-          <button id="btnAdmin" class="hdr-icon-btn hidden" title="Admin Paneli">👑</button>
-          <button id="btnSettings" class="hdr-icon-btn" title="Ayarlar">⚙️</button>
-        </div>
-        <div class="hdr-zen"><span class="zen-coin"></span><span id="hdrZen">15.000 Akçe</span></div>
-      </div>
-    </div>
-    <div id="eventPillsRow" class="event-pills-row hidden"></div>
+    <button class="icon-btn" id="openSettingsBtn" aria-label="Ayarlar">⚙️</button>
   </header>
 
-  <!-- ANA İÇERİK ALANI -->
-  <div id="middleWrap">
-    <main id="mainScroll">
-      <!-- SEKME 1: SEFER -->
-      <section id="tabSefer">
-        <div id="travelCardWrap" class="hidden"></div>
-        <div id="caravanCardWrap" class="hidden"></div>
-        <div id="crisisWrap" class="hidden"></div>
-        <div id="bossActionWrap" class="hidden"></div>
-        <div id="afkPanelWrap"></div>
+  <section class="hud-strip">
+    <div class="hud-pill"><span class="k">AKÇE</span><span class="v" id="hudAkce">1250</span></div>
+    <div class="hud-pill"><span class="k">KIDEM</span><span class="v" id="hudKidem">480</span></div>
+    <div class="hud-pill"><span class="k">NÖBET TOMARI</span><span class="v" id="hudTomar">1</span></div>
+    <div class="hud-pill"><span class="k">KUTLU SANDIK</span><span class="v" id="hudSandik">0</span></div>
+  </section>
 
-        <div class="ui-card">
-          <div class="card-head">
-            <span>⚔️ SEFERLER &amp; AKINLAR</span>
-            <small id="expSlotInfo">0/1 Aktif</small>
-          </div>
-          <div class="auto-chain-bar">
-            <label style="display:flex;align-items:center;gap:6px;cursor:pointer;font-weight:700;">
-              <input type="checkbox" id="chkAutoChain" />
-              <span>🔁 Otomatik Zincirleme</span>
-            </label>
-            <small class="muted">İksir/Can bitince veya çanta dolunca durur</small>
-          </div>
-          <div class="loot-filter-row">
-            <span class="gold" style="font-size:10px;font-weight:800;width:100%;">🎒 Otomatik Toplama Filtresi</span>
-            <label><input type="checkbox" id="lfNormal" /> Normal</label>
-            <label><input type="checkbox" id="lfExc" checked /> <span class="exc">Kutlu</span></label>
-            <label><input type="checkbox" id="lfJewel" checked /> Cevher/Sandık</label>
-            <label><input type="checkbox" id="lfPot" checked /> İksir/Tomar</label>
-          </div>
+  <main>
+    <!-- SEFER -->
+    <section class="panel tab-view" data-tab="sefer">
+      <div class="panel-head">
+        <span class="panel-title">Sefer Raporları</span>
+        <span class="badge">Sabit Hat</span>
+      </div>
+      <p style="margin:0 0 10px;font-size:13px;color:var(--muted);">
+        Nöbet, kervan ve akın raporları burada toplanır. Tüm NPC görevleri Divan'a taşındı.
+      </p>
+      <div class="row">
+        <button class="btn primary" id="sendNobetNotifyBtn">Nöbet Bildirimi At</button>
+        <button class="btn" id="pushScoreBtn">Skoru Zirveye Yaz</button>
+      </div>
+    </section>
 
-          <div id="activeExpList"></div>
-          <button id="btnNewExp" class="g-btn gold-cta full">+ Bulunduğun Bölgede Sefer Başlat</button>
-        </div>
+    <!-- KAHRAMAN -->
+    <section class="panel tab-view hidden" data-tab="kahraman">
+      <div class="panel-head">
+        <span class="panel-title">Kahraman & Hediye Kodu</span>
+        <span class="badge" id="heroRankBadge">Sv. 20 Sancak</span>
+      </div>
+      <div class="row" style="margin-bottom:10px;">
+        <input class="input" id="giftInput" placeholder="Hediye kodu (ör. KIDEM2026)" />
+        <button class="btn primary" id="claimGiftBtn">Kullan</button>
+      </div>
+      <div class="log-box" id="rankList"></div>
+    </section>
 
-        <div class="ui-card">
-          <div class="card-head">
-            <span>📜 SEFER RAPORLARI &amp; KAYITLAR</span>
-            <button class="g-btn sm danger" id="btnClearReps">Temizle</button>
-          </div>
-          <div id="recentReports"></div>
-        </div>
-      </section>
+    <!-- TOY -->
+    <section class="panel tab-view hidden" data-tab="toy">
+      <div class="panel-head">
+        <span class="panel-title">Toy Meydanı</span>
+        <span class="badge">Akın & Lonca</span>
+      </div>
+      <p style="margin:0;font-size:13px;color:var(--muted);">
+        Karargah hakimiyeti ve kuzgun lojistiği Divan sekmesinde yönetilir.
+      </p>
+    </section>
 
-      <!-- SEKME 2: KÖY / KARARGAH & DÜNYA HARİTASI -->
-      <section id="tabKoy" class="hidden">
-        <div class="tab-pills">
-          <div class="tab-pill active" data-ktab="hq">🏰 Karargah</div>
-          <div class="tab-pill" data-ktab="world">🗺️ Dünya Haritası</div>
-        </div>
+    <!-- DİVAN -->
+    <section class="panel tab-view hidden" data-tab="divan">
+      <div class="panel-head">
+        <span class="panel-title">Divan • Hakimiyet & Elçiler</span>
+        <span class="badge" id="wingBadge">Kanat: 1x Normal</span>
+      </div>
 
-        <div id="kPane_hq">
-          <div id="lorenciaPanel" class="ui-card" style="padding:6px;">
-            <div class="card-head" style="margin-bottom:6px;">
-              <span>🏰 ÖTÜKEN OBA KARARGAHI</span>
-              <small class="gold">Başkent</small>
-            </div>
-            <div class="village-stage" id="villageStage">
-              <img class="stage-bg" id="imgVillageBg" alt="Ötüken Karargahı" />
-              <div class="bldg-pin" data-bldg="alchemy" style="left:49%;top:18%;"><div class="bldg-pin-name">🧪 Otacı Umay</div><div class="bldg-pin-lv" id="blv_alchemy">İksirci Sv.1</div></div>
-              <div class="bldg-pin" data-bldg="forge" style="left:21%;top:36%;"><div class="bldg-pin-name">🔨 Demirci Kırgız</div><div class="bldg-pin-lv" id="blv_forge">Demirci Sv.1</div></div>
-              <div class="bldg-pin" data-bldg="tower" style="left:79%;top:34%;"><div class="bldg-pin-name">🔮 Bilge Kam Otağı</div><div class="bldg-pin-lv" id="blv_tower">Büyü Sv.1</div></div>
-              <div class="bldg-pin barmaid" data-bldg="barmaid" style="left:50%;top:52%;"><div class="bldg-pin-name">🍺 Şölen Çadırı</div><div class="bldg-pin-lv">Yetenek • Yoldaş • İksir</div></div>
-              <div class="bldg-pin" data-bldg="chaos" style="left:22%;top:76%;"><div class="bldg-pin-name">🌀 Köz Ocağı</div><div class="bldg-pin-lv" id="blv_chaos">Köz Sv.1</div></div>
-              <div class="bldg-pin" data-bldg="depot" style="left:78%;top:74%;"><div class="bldg-pin-name">📦 Hazine Ambarı</div><div class="bldg-pin-lv" id="blv_depot">Ambar Sv.1</div></div>
-              <div class="bldg-pin" data-bldg="camp" style="left:50%;top:84%;"><div class="bldg-pin-name">🌙 Gözcü Otağı</div><div class="bldg-pin-lv" id="blv_camp">Nöbet Sv.1</div></div>
-            </div>
-          </div>
+      <div id="regionList"></div>
 
-          <div id="nonLorenciaPanel" class="ui-card hidden" style="padding:6px;"></div>
-
-          <div id="cqPanel" class="ui-card" style="margin-top:6px;">
-            <div class="card-head"><span>🔨 Yükseltme Kuyruğu</span><small>Kalıcı Bonuslar</small></div>
-            <div id="cqList"></div>
-          </div>
-        </div>
-
-        <div id="kPane_world" class="hidden">
-          <div class="ui-card" style="padding:6px;">
-            <div class="card-head" style="margin-bottom:5px;">
-              <span>🗺️ TURAN &amp; ÖTÜKEN DİYARI</span>
-              <small id="wingSpdLbl">Hız: 1x</small>
-            </div>
-            <div id="continentPulseBar" class="pulse-bar"></div>
-            <div class="continent-svg-wrap" id="continentMapWrap"></div>
-            <div id="quickExpSummary" class="quick-summary"></div>
-          </div>
-        </div>
-      </section>
-
-      <!-- SEKME 3: KAHRAMAN -->
-      <section id="tabKahraman" class="hidden">
-        <div class="tab-pills">
-          <div class="tab-pill active" data-htab="gear">🛡️ Ekipman &amp; Çanta (40)</div>
-          <div class="tab-pill" data-htab="stats">📊 Statlar &amp; Yetenekler</div>
-        </div>
-
-        <!-- Tam Genişlik Ekipman + 8 Sütunlu Çanta -->
-        <div id="hPane_gear" style="display:flex;flex-direction:column;gap:7px;">
-          <div class="ui-card" style="padding:7px;">
-            <div class="card-head" style="margin-bottom:6px;">
-              <span>🛡️ KUŞANILAN EKİPMAN</span>
-              <button id="btnHeroSafeFlee" class="g-btn sm flee-btn">🏃 Ötüken'e Dön</button>
-            </div>
-            <div id="eqHierGrid" class="eq-strip-grid"></div>
-          </div>
-
-          <div class="ui-card" style="padding:7px;">
-            <div class="card-head" style="margin-bottom:6px;">
-              <span>🎒 ÇANTA (<span id="invCnt">0</span>/40)</span>
-              <div style="display:flex;gap:5px;">
-                <button id="btnSellAll" class="g-btn sm">Normal Sat</button>
-                <button id="btnSortInv" class="g-btn sm">Sırala</button>
-              </div>
-            </div>
-            <div id="muInvGrid" class="mu-inv-grid"></div>
-          </div>
-        </div>
-
-        <!-- Statlar & Yetenekler -->
-        <div id="hPane_stats" class="hidden">
-          <div class="ui-card">
-            <div class="card-head">
-              <span>📊 KARAKTER STATLARI</span>
-              <div style="display:flex;align-items:center;gap:5px;">
-                <span>Boş: <strong id="freePts" class="gold">0</strong> <small>(<span id="ptsPerLvLbl">5</span>/Sv)</small></span>
-                <button class="g-btn sm" id="bpResetZen" title="25.000 Akçe ile stat sıfırla">🔄 25k</button>
-              </div>
-            </div>
-            <div id="classicStatCards"></div>
-            <div id="kidemInfoBox" class="kidem-box"></div>
-            <div class="row-2" style="margin-top:6px;">
-              <button id="btnEvolve" class="g-btn gold-cta sm" style="flex:1;">✨ 2. Sınıf (Sv.70)</button>
-              <button id="btnGrandReset" class="g-btn exc-btn sm" style="flex:1;">🏆 Büyük Kıdem (<span id="grLbl">0</span>BK)</button>
-            </div>
-          </div>
-
-          <div class="ui-card" style="margin-top:7px;">
-            <div class="card-head">
-              <span>⚡ YETENEKLER</span>
-              <small>Şölen Çadırı'ndan öğrenilir</small>
-            </div>
-            <div id="skillListCol" style="display:flex;flex-direction:column;gap:5px;"></div>
-          </div>
-        </div>
-      </section>
-
-      <!-- SEKME 4: RAPOR -->
-      <section id="tabRapor" class="hidden">
-        <div class="ui-card">
-          <div class="card-head">
-            <span>📜 SEFER, KERVAN &amp; BAŞBUĞ RAPORLARI</span>
-            <button id="btnClearReps" class="g-btn sm danger">Temizle</button>
-          </div>
-          <div id="allReports"></div>
-        </div>
-      </section>
-    </main>
-  </div>
-
-  <!-- ALT HUD: KOMPAKT YATAY CAN & RUH BARLARI + TP ŞERİDİ + NAVİGASYON -->
-  <footer id="bottomHud">
-    <div class="vitals-dock-h">
-      <div class="vital-row">
-        <div class="vital-bar-box hp" title="Can">
-          <div id="hpBarFill" class="vital-bar-fill hp" style="width:100%"></div>
-          <div class="vital-bar-lbl"><span>❤️ CAN</span><strong id="hpTxt">260/260</strong></div>
-        </div>
-        <div class="vital-bar-box mp" title="Ruh">
-          <div id="mpBarFill" class="vital-bar-fill mp" style="width:100%"></div>
-          <div class="vital-bar-lbl"><span>💠 RUH</span><strong id="mpTxt">85/85</strong></div>
+      <div class="panel-head" style="margin-top:12px;">
+        <span class="panel-title">Toplu Kuzgun Lojistiği</span>
+        <div class="row">
+          <button class="btn active" data-wing="1">1x</button>
+          <button class="btn" data-wing="2.5">2.5x Bozkır</button>
+          <button class="btn" data-wing="5">5x Turan</button>
         </div>
       </div>
 
-      <div class="tp-bar-row">
-        <div class="exp-strip-wrap">
-          <div id="expFill" class="exp-strip-fill" style="width:0%"></div>
-        </div>
-        <div class="tp-meta-line">
-          <span id="expTxt" class="gold">TP 0.0% • Sv.1/100</span>
-          <span id="grBuffLine" class="muted">KD: 0 • BK: 0 • Kule: 0</span>
-        </div>
+      <div class="row">
+        <button class="btn primary" id="dispatchRavensBtn">Aktif Hatlara Kuzgun Sal</button>
       </div>
+      <div class="flight-bar" id="flightStatus">Kuzgunlar karargahta hazır.</div>
 
-      <div id="hudTravelWrap" class="hidden hud-travel-inline">
-        <div id="hudTravelTxt" class="gold" style="font-size:9px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;"></div>
-        <div class="exp-prog-wrap" style="height:5px;"><div id="hudTravelFill" class="exp-prog-fill" style="width:0%"></div></div>
+      <div class="panel-head" style="margin-top:14px;">
+        <span class="panel-title">Tekil Elçi Kuyruğu</span>
+        <span class="badge" id="envoyCount">0 Bekleyen</span>
+      </div>
+      <div class="envoy-card" id="envoyCard"></div>
+    </section>
+
+    <!-- CANLI KAYIT -->
+    <section class="panel">
+      <div class="panel-head">
+        <span class="panel-title">Hat Günlüğü</span>
+        <span class="badge" id="bridgeModeBadge">Köprü Hazır</span>
+      </div>
+      <div class="log-box" id="logBox"></div>
+    </section>
+  </main>
+
+  <nav class="bottom-nav">
+    <button class="nav-btn active" data-nav="sefer"><span>🗺️</span><span>Sefer</span></button>
+    <button class="nav-btn" data-nav="kahraman"><span>🛡️</span><span>Kahraman</span></button>
+    <button class="nav-btn" data-nav="toy"><span>🔥</span><span>Toy</span></button>
+    <button class="nav-btn" data-nav="divan"><span>🦅</span><span>Divan</span></button>
+  </nav>
+
+  <!-- AYARLAR -->
+  <div class="modal-backdrop" id="settingsModal">
+    <div class="modal">
+      <div class="panel-head" style="margin:0;">
+        <span class="panel-title">Ayarlar</span>
+        <button class="icon-btn" id="closeSettingsBtn">✕</button>
+      </div>
+      <div class="switch-row">
+        <span>Gece / Gündüz Modu</span>
+        <button class="btn" id="themeToggleBtn">Gece</button>
+      </div>
+      <div class="switch-row">
+        <span>Telegram Bildirimleri</span>
+        <input type="checkbox" id="notifySwitch" checked />
+      </div>
+      <div class="switch-row">
+        <span>Ses Efektleri</span>
+        <input type="checkbox" id="soundSwitch" checked />
       </div>
     </div>
+  </div>
 
-    <nav class="nav-bar nav-3">
-      <button class="nav-tab" data-tab="koy"><img id="navIco_koy" alt="Köy" /><span>KÖY/HARİTA</span></button>
-      <button class="nav-tab active" data-tab="sefer"><img id="navIco_sefer" alt="Sefer" /><span>SEFER <span id="repCountTxt"></span></span></button>
-      <button class="nav-tab" data-tab="kahraman"><img id="navIco_kahraman" alt="Kahraman" /><span>KAHRAMAN</span></button>
-    </nav>
-  </footer>
-  <div id="toastHost" class="toast-host"></div>
-</div>
+  <script type="module">
+    import { TelegramBridge } from './js/telegram-bridge.js';
 
-<div id="modalBg" class="modal-bg hidden"><div id="modalBox" class="modal-box"></div></div>
-<script src="./js/art.js"></script>
-<script src="./js/telegram-bridge.js"></script>
-<script src="./js/game.js"></script>
+    const state = {
+      akce: 1250,
+      kidem: 480,
+      tomar: 1,
+      sandik: 0,
+      wing: 1,
+      theme: 'night',
+      notifyEnabled: true,
+      regions: [
+        { id: 'altay', name: 'Altay Karargahı', level: 20, baseSec: 90, active: true },
+        { id: 'otuken', name: 'Ötüken Hattı', level: 20, baseSec: 150, active: true },
+        { id: 'turan', name: 'Turan Sınırı', level: 14, baseSec: 210, active: true },
+      ],
+      envoys: [
+        { id: 'e1', title: 'Ak Sakallı Elçi', desc: 'Sv.20 sancaklı hattan mühürlü ferman.', reward: '+150 Kıdem', priority: 100 },
+        { id: 'e2', title: 'Kervan Başbuğu', desc: 'Bozkır geçişinde vergi mutabakatı.', reward: '+300 Akçe', priority: 70 },
+        { id: 'e3', title: 'Sınır Gözcüsü', desc: 'Uzaktan gelen iaşe raporu.', reward: '+1 Nöbet Tomarı', priority: 40 },
+      ].sort((a, b) => b.priority - a.priority),
+    };
+
+    const $ = (s) => document.querySelector(s);
+    const log = (msg) => {
+      const el = document.createElement('div');
+      el.textContent = `[${new Date().toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit', second: '2-digit' })}] ${msg}`;
+      $('#logBox').prepend(el);
+    };
+
+    function renderHud() {
+      $('#hudAkce').textContent = state.akce;
+      $('#hudKidem').textContent = state.kidem;
+      $('#hudTomar').textContent = state.tomar;
+      $('#hudSandik').textContent = state.sandik;
+      $('#wingBadge').textContent = `Kanat: ${state.wing}x`;
+    }
+
+    function renderDivan() {
+      const list = $('#regionList');
+      list.innerHTML = '';
+      state.regions.forEach((r) => {
+        const dom = r.level >= 20 ? 100 : Math.min(95, r.level * 5);
+        const eta = Math.max(8, Math.round(r.baseSec / state.wing));
+        const card = document.createElement('div');
+        card.className = 'region-card';
+        card.innerHTML = `
+          <div class="region-top">
+            <span>${r.name} (Sv.${r.level})</span>
+            <span>${dom === 100 ? '%100 Hakimiyet • Nadir Düşüm' : `%${dom} Hakimiyet`}</span>
+          </div>
+          <div class="meter"><i style="width:${dom}%"></i></div>
+          <div style="font-size:11px;color:var(--muted);">Tahmini Kuzgun Uçuşu: ${eta} sn</div>
+        `;
+        list.appendChild(card);
+      });
+
+      const env = state.envoys[0];
+      $('#envoyCount').textContent = `${state.envoys.length} Bekleyen`;
+      if (!env) {
+        $('#envoyCard').innerHTML = '<div style="font-size:13px;">Kuyruk boş. Yeni elçi bekleniyor.</div>';
+        return;
+      }
+      $('#envoyCard').innerHTML = `
+        <div style="font-weight:800;font-size:14px;">${env.title}</div>
+        <div style="font-size:12px;color:var(--muted);margin:4px 0 8px;">${env.desc}</div>
+        <div class="row" style="justify-content:space-between;">
+          <span class="badge">${env.reward}</span>
+          <button class="btn primary" id="resolveEnvoyBtn">Mühürle & Sıradakine Geç</button>
+        </div>
+      `;
+      $('#resolveEnvoyBtn')?.addEventListener('click', () => {
+        state.kidem += 50;
+        log(`${env.title} mühürlendi.`);
+        state.envoys.shift();
+        renderHud();
+        renderDivan();
+      });
+    }
+
+    // Navigasyon
+    document.querySelectorAll('.nav-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const target = btn.dataset.nav;
+        document.querySelectorAll('.nav-btn').forEach((b) => b.classList.toggle('active', b === btn));
+        document.querySelectorAll('.tab-view').forEach((v) => v.classList.toggle('hidden', v.dataset.tab !== target));
+      });
+    });
+
+    // Kanat hızı
+    document.querySelectorAll('[data-wing]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.wing = Number(btn.dataset.wing);
+        document.querySelectorAll('[data-wing]').forEach((b) => b.classList.toggle('active', b === btn));
+        renderHud();
+        renderDivan();
+      });
+    });
+
+    // Kuzgun gönderimi + Sv.20 nadir ganimet
+    $('#dispatchRavensBtn').addEventListener('click', async () => {
+      const activeSv20 = state.regions.filter((r) => r.active && r.level >= 20);
+      const minEta = Math.min(...state.regions.filter((r) => r.active).map((r) => Math.max(8, Math.round(r.baseSec / state.wing))));
+      $('#flightStatus').textContent = `Kuzgunlar ${state.regions.filter((r) => r.active).length} aktif hatta çıktı • En kısa dönüş: ${minEta} sn`;
+
+      if (activeSv20.length > 0) {
+        const rare = Math.random() < 0.5 ? 'Nöbet Tomarı' : 'Kutlu Sandık';
+        if (rare === 'Nöbet Tomarı') state.tomar += 1;
+        else state.sandik += 1;
+        log(`Sv.20 sancaklı hatta nadir ganimet düştü: ${rare}.`);
+      }
+
+      if (state.notifyEnabled) {
+        const res = await TelegramBridge.sendNotify({
+          title: 'Kuzgun Lojistiği',
+          body: `${state.regions.length} hatta kuzgun salındı (${state.wing}x kanat).`,
+        });
+        log(res.ok ? 'Telegram bildirimi gönderildi.' : `Bildirim beklemede (${res.error}).`);
+      }
+      renderHud();
+    });
+
+    // Hediye kodu
+    $('#claimGiftBtn').addEventListener('click', async () => {
+      const code = $('#giftInput').value.trim().toUpperCase();
+      if (!code) return;
+      const res = await TelegramBridge.claimGift(code);
+      if (res.ok) {
+        state.akce += 250;
+        log(`Hediye kodu alındı: ${code}${res.offline ? ' (yerel kilit)' : ''}.`);
+      } else {
+        log(`Kod reddedildi: ${res.error}.`);
+      }
+      renderHud();
+    });
+
+    // Nöbet bildirimi & sıralama
+    $('#sendNobetNotifyBtn').addEventListener('click', async () => {
+      const res = await TelegramBridge.sendNotify({
+        title: 'Nöbet Tamamlandı',
+        body: 'Karargah nöbeti bitti, Divan elçileri seni bekliyor.',
+      });
+      log(res.ok ? 'Nöbet bildirimi iletildi.' : `Nöbet bildirimi beklemede (${res.error}).`);
+    });
+
+    $('#pushScoreBtn').addEventListener('click', async () => {
+      const score = state.kidem + state.akce;
+      const res = await TelegramBridge.syncRanking(score);
+      const top = res.data?.top || [];
+      $('#rankList').innerHTML = top.map((t, i) => `<div>#${i + 1} ${t.name} — ${t.score}</div>`).join('') || '<div>Yerel/sunucu zirve boş.</div>';
+      log(res.ok ? `Skor zirveye yazıldı (${score}).` : `Skor yerel kaydedildi (${score}).`);
+    });
+
+    // Ayarlar & Gece/Gündüz
+    $('#openSettingsBtn').addEventListener('click', () => $('#settingsModal').classList.add('open'));
+    $('#closeSettingsBtn').addEventListener('click', () => $('#settingsModal').classList.remove('open'));
+    $('#themeToggleBtn').addEventListener('click', () => {
+      state.theme = state.theme === 'night' ? 'day' : 'night';
+      document.documentElement.dataset.theme = state.theme;
+      $('#themeToggleBtn').textContent = state.theme === 'night' ? 'Gece' : 'Gündüz';
+    });
+    $('#notifySwitch').addEventListener('change', (e) => { state.notifyEnabled = e.target.checked; });
+
+    // Başlat
+    const tgCtx = TelegramBridge.ready();
+    $('#tgStatus').textContent = tgCtx.userId ? `Savaşçı: ${tgCtx.userName} (#${tgCtx.userId})` : 'Tarayıcı / Ön-izleme Modu';
+    renderHud();
+    renderDivan();
+    log('Kıdem RPG güncellendi; DİVAN sekmesi hazır.');
+  </script>
 </body>
 </html>
