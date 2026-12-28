@@ -106,4 +106,30 @@
       return { ok: false, offline: true, data: { top: top } };
     },
   };
+  // Telegram kullanıcı adı ve Admin Paneli (👑) geri getirme
+  document.addEventListener('DOMContentLoaded', function () {
+    const ctx = getTgContext();
+    const tgUser = ctx.tg && ctx.tg.initDataUnsafe && ctx.tg.initDataUnsafe.user;
+    const isAdmin =
+      ctx.userId === '1070547375' ||
+      (tgUser && String(tgUser.username || '').toLowerCase() === 'ahmet2c1k');
+
+    // Admin butonunu aç
+    const btnAdmin = document.getElementById('btnAdmin');
+    if (btnAdmin && isAdmin) {
+      btnAdmin.classList.remove('hidden');
+    }
+
+    // Üst bara Telegram kullanıcı adını ekle
+    const subLine = document.querySelector('.hdr-sub-line');
+    if (subLine && (ctx.userId || ctx.userName) && !document.getElementById('hdrTgUser')) {
+      const badge = document.createElement('span');
+      badge.id = 'hdrTgUser';
+      badge.style.cssText = 'margin-left:6px;opacity:0.85;font-size:10px;';
+      const handle = tgUser && tgUser.username ? '@' + tgUser.username : ctx.userName;
+      badge.textContent = '• ' + handle;
+      subLine.appendChild(badge);
+    }
+  });
+
 })(window);
