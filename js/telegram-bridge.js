@@ -132,4 +132,55 @@
     }
   });
 
+  (function patchKidemGameUx() {
+    function notifyUi(msg, kind) {
+      if (global.game && typeof global.game.pushToast === 'function') {
+        global.game.pushToast(msg, kind || 'ok');
+        return;
+      }
+      const host = document.getElementById('toastHost');
+      if (!host) return;
+      const el = document.createElement('div');
+      el.className = 'rpg-toast' + (kind === 'warn' ? ' warn' : '');
+      el.textContent = msg;
+      host.appendChild(el);
+      setTimeout(() => { try { el.remove(); } catch (_) {} }, 2400);
+    }
+
+    const origAlert = global.alert;
+    global.alert = function (msg) {
+      const txt = String(msg || '');
+      if (/valeria|sylvaria/i.test(txt)) {
+        const fixed = txt.replace(/Valeria veya Sylvaria/gi, 'Ötüken I veya Kutlu Orman');
+        notifyUi(fixed, 'warn');
+        return;
+      }
+      return origAlert ? origAlert.apply(this, arguments) : undefined;
+    };
+
+    document.addEventListener('click', function (e) {
+      const btn = e.target.closest('button');
+      if (!btn) return;
+      const id = btn.id || '';
+      const txt = (btn.textContent || '').trim().toLowerCase();
+
+      if (id === 'npConfirmBuy' || btn.hasAttribute('data-buy-st')) {
+        setTimeout(() => notifyUi('Alındı', 'ok'), 80);
+      }
+
+      if (id === 'itLearn' || txt.includes('öğren')) {
+        setTimeout(() => {
+          const modalBg = document.getElementById('modalBg');
+          const closed = !modalBg || modalBg.classList.contains('hidden');
+          if (closed) {
+            notifyUi('Alındı • Beceri öğrenildi', 'ok');
+          } else {
+            notifyUi('Beceri öğrenilemedi (sınıf/seviye kontrol et)', 'warn');
+          }
+        }, 160);
+      }
+    }, true);
+  })();
+
+
 })(window);
