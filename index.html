@@ -9,7 +9,6 @@
 <link rel="stylesheet" href="./css/style.css" />
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style id="kidemCompactPatch">
-  /* Sıkı punto & tam ekran mobil yerleşim */
   html, body { font-size: 12px !important; }
   #topHeader { padding: 5px 8px !important; }
   .hdr-name-line { font-size: 12px !important; }
@@ -27,7 +26,6 @@
   .nav-bar.nav-4 .nav-tab { padding: 5px 2px !important; font-size: 9.5px !important; gap: 2px !important; }
   .nav-bar.nav-4 .nav-emoji { font-size: 16px; line-height: 1; display: block; }
 
-  /* DİVAN bileşenleri */
   .divan-row { display: flex; gap: 5px; flex-wrap: wrap; align-items: center; }
   .divan-region { border: 1px solid rgba(217,164,65,0.28); background: rgba(255,255,255,0.03); border-radius: 8px; padding: 6px 8px; margin-bottom: 5px; }
   .divan-rtop { display: flex; justify-content: space-between; font-size: 11px; font-weight: 700; }
@@ -36,7 +34,6 @@
   .divan-envoy { border: 1px solid rgba(217,164,65,0.5); background: rgba(217,164,65,0.1); border-radius: 8px; padding: 8px; }
   .divan-flight { margin-top: 6px; padding: 6px 8px; border-radius: 8px; border: 1px dashed rgba(217,164,65,0.35); font-size: 10.5px; }
 
-  /* Gündüz Modu */
   html[data-theme="day"] body,
   html[data-theme="day"] #app { background: #f2ece1 !important; color: #1d1914 !important; }
   html[data-theme="day"] #topHeader,
@@ -51,7 +48,6 @@
 </head>
 <body>
 <div id="app">
-  <!-- KARAKTER SEÇİM / OLUŞTURMA EKRANI -->
   <div id="charScreen">
     <div class="cs-logo">
       <h1>KIDEM • TÜRK MİTOLOJİSİ RPG</h1>
@@ -73,7 +69,6 @@
     </div>
   </div>
 
-  <!-- ÜST BİLGİ ÇUBUĞU (KOMPAKT & GENİŞ EKRAN) -->
   <header id="topHeader">
     <div class="hdr-main-row">
       <div class="hdr-left-char">
@@ -102,10 +97,8 @@
     <div id="eventPillsRow" class="event-pills-row hidden"></div>
   </header>
 
-  <!-- ANA İÇERİK ALANI -->
   <div id="middleWrap">
     <main id="mainScroll">
-      <!-- SEKME 1: SEFER -->
       <section id="tabSefer">
         <div id="travelCardWrap" class="hidden"></div>
         <div id="caravanCardWrap" class="hidden"></div>
@@ -146,7 +139,6 @@
         </div>
       </section>
 
-      <!-- SEKME 2: KÖY / KARARGAH & DÜNYA HARİTASI -->
       <section id="tabKoy" class="hidden">
         <div class="tab-pills">
           <div class="tab-pill active" data-ktab="hq">🏰 Karargah</div>
@@ -192,7 +184,6 @@
         </div>
       </section>
 
-      <!-- SEKME 3: KAHRAMAN -->
       <section id="tabKahraman" class="hidden">
         <div class="tab-pills">
           <div class="tab-pill active" data-htab="gear">🛡️ Ekipman &amp; Çanta (40)</div>
@@ -247,7 +238,6 @@
         </div>
       </section>
 
-      <!-- SEKME 4: RAPOR -->
       <section id="tabRapor" class="hidden">
         <div class="ui-card">
           <div class="card-head">
@@ -258,7 +248,6 @@
         </div>
       </section>
 
-      <!-- SEKME 5: DİVAN (ELÇİ & KUZGUN LOJİSTİĞİ) -->
       <section id="tabDivan" class="hidden">
         <div class="ui-card">
           <div class="card-head">
@@ -296,7 +285,6 @@
     </main>
   </div>
 
-  <!-- ALT HUD -->
   <footer id="bottomHud">
     <div class="vitals-dock-h">
       <div class="vital-row">
@@ -342,7 +330,6 @@
 <script src="./js/game.js"></script>
 <script>
 (function () {
-  // 1. Gece / Gündüz Modu (Ayarlar modalına otomatik eklenir)
   const THEME_KEY = 'kidem_theme_v1';
   const applyTheme = (mode) => {
     const t = mode === 'day' ? 'day' : 'night';
@@ -373,7 +360,6 @@
     });
   }
 
-  // 2. DİVAN Sekmesi (mevcut game.js sekmeleriyle çakışmadan)
   const allTabIds = ['tabSefer', 'tabKoy', 'tabKahraman', 'tabRapor', 'tabDivan'];
   const navBtns = Array.from(document.querySelectorAll('.nav-bar .nav-tab'));
   navBtns.forEach((btn) => {
@@ -460,22 +446,6 @@
     }
   });
 
-  if (window.TelegramBridge?.ready) window.TelegramBridge.ready();
-  renderDivan();
-  // 3. Admin (👑) erişim kilidini senkronla + NPC Görevlerini DİVAN içine taşı
-  window.__IS_ADMIN_USER = true;
-  const btnAdm = document.getElementById('btnAdmin');
-  if (btnAdm) {
-    btnAdm.classList.remove('hidden');
-    btnAdm.addEventListener('click', (e) => {
-      e.preventDefault();
-      e.stopPropagation();
-      if (window.muApp && typeof window.muApp.openAdminModal === 'function') {
-        window.muApp.openAdminModal();
-      }
-    });
-  }
-
   function renderDivanQuests() {
     const box = document.getElementById('divanQuestsList');
     const app = window.muApp;
@@ -518,8 +488,25 @@
       btn.addEventListener('click', () => setTimeout(renderDivanQuests, 30));
     }
   });
-  setTimeout(renderDivanQuests, 400);
 
+  const hookEnterCharacter = () => {
+    const app = window.muApp;
+    if (app && typeof app.enterCharacter === 'function' && !app._divanHooked) {
+      app._divanHooked = true;
+      const origEnter = app.enterCharacter.bind(app);
+      app.enterCharacter = function (charId) {
+        const res = origEnter(charId);
+        setTimeout(renderDivanQuests, 60);
+        return res;
+      };
+      renderDivanQuests();
+    }
+  };
+  setInterval(hookEnterCharacter, 400);
+
+  if (window.TelegramBridge?.ready) window.TelegramBridge.ready();
+  renderDivan();
+  setTimeout(renderDivanQuests, 400);
 })();
 </script>
 </body>
