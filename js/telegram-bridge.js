@@ -85,4 +85,14 @@
   };
 
   document.addEventListener("DOMContentLoaded", syncAdmin);
+window.__tgNotify = function (kind, title, body) {
+  if (!window.TelegramBridge || !window.TelegramBridge.sendNotify) return;
+  window.TelegramBridge.sendNotify({
+    kind,
+    title,
+    body,
+    eventId: `${kind}_${Math.floor(Date.now() / 60000)}`
+  });
+};
+  
 })(window);
