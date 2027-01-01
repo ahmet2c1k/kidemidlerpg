@@ -2067,6 +2067,13 @@ class IdleCommanderV5 {
         }
         const potTxt = `Kalan İksir: ${this.getInvQty('pot_hp')} HP / ${this.getInvQty('pot_mp')} MP`;
         this.addReport('flee', `☠️ ${e.mapName} - Yenilgi`, `Son Vuruş: <strong class="red">${killer} (${lastDmg} hasar)</strong> • ${potTxt}${penTxt}<br>Ötüken güvenli bölgesine çekildin (Hakimiyet -%10).`, 'mob_hound', e.logs);
+       if (window.__tgNotify) {
+          window.__tgNotify(
+            'exp_dead',
+            `☠️ ${e.mapName} - Yenilgi`,
+            `${killer} (${lastDmg} hasar) tarafından öldürüldün. Ötüken'e dönüldü.`
+          );
+        }
         fullRender = true;
       }
     }
