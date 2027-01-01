@@ -29,7 +29,7 @@
   }
 
   async function postAction(action, payload) {
-    if (!EXEC_URL || EXEC_URL.includes("BURAYA_KENDI_EXEC_LINKINI")) {
+    if (!EXEC_URL || EXEC_URL.includes("https://script.google.com/macros/s/AKfycbyrMtVegAGeg0b6PcDUbLJ3bEVE_1GQNY6MsNQ_f2nuc6UEU4uS6edxoUwmeoDtoN0V/exec")) {
       return { ok: false, offline: true, error: "no_url" };
     }
     const u = getTgUser();
