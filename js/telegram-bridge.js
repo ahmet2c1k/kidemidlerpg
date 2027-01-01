@@ -1,166 +1,88 @@
 (function (global) {
-  const KEYS = {
-    gifts: 'kidem_claimed_gifts_v1',
-    ranking: 'kidem_local_ranking_v1',
-    seenEvents: 'kidem_seen_events_v1',
-  };
+  // 👇 Kopyaladığın Google Apps Script /exec linkini buraya yapıştır
+  const NOTIFY_URL = "https://script.google.com/macros/s/AKfycbzFsB_Ch8fPkb9KLpsp8Fhkjv28SBU8GEfc7iI1Dmia6e-2Zx3gH2K0VOzmv-dAuplc/exec";
 
-  const CFG = {
-    baseUrl: '', // Kendi serverless/Worker HTTPS adresin varsa buraya yaz
-    routes: {
-      notify: '/api/notify',
-      gift: '/api/gift',
-      ranking: '/api/ranking',
-    },
-    adminIds: ['1070547375'],
-    adminUsernames: ['ahmet2c1k'],
-    allowLocalAdmin: false,
-  };
+  const ADMIN_IDS = ["1070547375"];
+  const ADMIN_USERNAMES = ["ahmet2c1k"];
+  const NOTIFY_KEY = "kidem_tg_notify_v1";
+  const seenLocal = new Map();
 
-  function getTg() {
+  function getTgUser() {
     const tg = global.Telegram && global.Telegram.WebApp;
-    const u = (tg && tg.initDataUnsafe && tg.initDataUnsafe.user) || null;
+    const u = tg && tg.initDataUnsafe && tg.initDataUnsafe.user;
     return {
-      tg,
-      initData: (tg && tg.initData) || '',
-      userId: u && u.id ? String(u.id) : '',
-      username: u && u.username ? String(u.username).toLowerCase() : '',
-      name: (u && (u.first_name || u.username)) || 'Savaşçı',
+      tg: tg || null,
+      userId: u && u.id ? String(u.id) : "",
+      username: u && u.username ? String(u.username).toLowerCase() : "",
+      name: (u && (u.first_name || u.username)) || "Savaşçı"
     };
   }
 
-  function loadObj(key, fallback) {
-    try {
-      const raw = localStorage.getItem(key);
-      return raw ? JSON.parse(raw) : fallback;
-    } catch (_) {
-      return fallback;
-    }
-  }
-
-  function saveObj(key, val) {
-    try {
-      localStorage.setItem(key, JSON.stringify(val));
-    } catch (_) {}
-  }
-
-  function isEventDuplicate(eventId) {
-    if (!eventId) return false;
-    const map = loadObj(KEYS.seenEvents, {});
-    const now = Date.now();
-    const prev = map[eventId] || 0;
-    if (now - prev < 60000) return true;
-    map[eventId] = now;
-    saveObj(KEYS.seenEvents, map);
-    return false;
-  }
-
-  async function postJson(routeKey, payload) {
-    const root = String(CFG.baseUrl || '').replace(/\/+$/, '');
-    if (!root) return { ok: false, offline: true, error: 'no_base_url' };
-
-    const tgCtx = getTg();
-    try {
-      const res = await fetch(root + CFG.routes[routeKey], {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'X-Telegram-Init-Data': tgCtx.initData,
-        },
-        body: JSON.stringify(Object.assign({ user_id: tgCtx.userId, name: tgCtx.name }, payload || {})),
-      });
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok) {
-        return { ok: false, offline: false, status: res.status, error: data.error || 'http_' + res.status };
-      }
-      return { ok: true, offline: false, data };
-    } catch (err) {
-      return { ok: false, offline: true, error: 'unreachable', detail: String((err && err.message) || err) };
-    }
-  }
-
   function syncAdmin() {
-    const ctx = getTg();
+    const u = getTgUser();
     const isAdmin =
-      CFG.allowLocalAdmin ||
-      (ctx.userId && CFG.adminIds.includes(ctx.userId)) ||
-      (ctx.username && CFG.adminUsernames.includes(ctx.username));
+      (u.userId && ADMIN_IDS.includes(u.userId)) ||
+      (u.username && ADMIN_USERNAMES.includes(u.username));
     global.__IS_ADMIN_USER = Boolean(isAdmin);
-
-    const btn = document.getElementById('btnAdmin');
-    if (btn) {
-      btn.classList.toggle('hidden', !global.__IS_ADMIN_USER);
-      if (global.__IS_ADMIN_USER && !btn.dataset.adminBound) {
-        btn.dataset.adminBound = '1';
-        btn.addEventListener('click', (e) => {
-          e.preventDefault();
-          e.stopPropagation();
-          if (global.muApp && typeof global.muApp.openAdminModal === 'function') {
-            global.muApp.openAdminModal();
-          }
-        });
-      }
-    }
+    const btn = document.getElementById("btnAdmin");
+    if (btn && isAdmin) btn.classList.remove("hidden");
   }
 
-  global.TelegramBridge = {
-    setBaseUrl(url) {
-      CFG.baseUrl = String(url || '').trim();
-    },
-    setAdminAllowLocal(flag) {
-      CFG.allowLocalAdmin = Boolean(flag);
-      syncAdmin();
-    },
-    ready() {
-      const ctx = getTg();
-      if (ctx.tg && ctx.tg.ready) ctx.tg.ready();
-      if (ctx.tg && ctx.tg.expand) ctx.tg.expand();
-      syncAdmin();
-      return { ready: Boolean(ctx.tg), userId: ctx.userId, name: ctx.name, isAdmin: global.__IS_ADMIN_USER };
-    },
-    async sendNotify(opts) {
-      const o = opts || {};
-      const eventId = String(o.eventId || o.event_id || '');
-      if (isEventDuplicate(eventId)) return { ok: true, deduped: true };
-      return postJson('notify', {
-        kind: o.kind || 'generic',
-        title: o.title || 'Kıdem RPG',
-        body: o.body || '',
-        chat_id: o.chatId || '',
-        event_id: eventId,
-      });
-    },
-    async claimGift(code) {
-      const clean = String(code || '').trim().toUpperCase();
-      if (!clean) return { ok: false, error: 'missing_code' };
-      const res = await postJson('gift', { code: clean });
-      if (res.ok || !res.offline) return res;
-
-      const ctx = getTg();
-      const map = loadObj(KEYS.gifts, {});
-      const k = (ctx.userId || 'local') + ':' + clean;
-      if (map[k]) return { ok: false, offline: true, error: 'already_claimed_local' };
-      map[k] = new Date().toISOString();
-      saveObj(KEYS.gifts, map);
-      return { ok: true, offline: true, data: { code: clean } };
-    },
-    async syncRanking(score, name) {
-      const ctx = getTg();
-      const finalName = String(name || ctx.name || 'Savaşçı').slice(0, 16);
-      const finalScore = Math.max(0, Math.floor(Number(score) || 0));
-      const res = await postJson('ranking', { score: finalScore, name: finalName });
-      if (res.ok) return res;
-
-      const list = loadObj(KEYS.ranking, []);
-      const key = ctx.userId || finalName;
-      const next = list.filter((x) => x.user_id !== key);
-      next.push({ user_id: key, name: finalName, score: finalScore, updated_at: new Date().toISOString() });
-      next.sort((a, b) => b.score - a.score);
-      const top = next.slice(0, 20);
-      saveObj(KEYS.ranking, top);
-      return { ok: false, offline: true, error: res.error || 'offline_saved', data: { top } };
-    },
+  global.__isTgNotifyEnabled = function () {
+    const v = localStorage.getItem(NOTIFY_KEY);
+    return v === null ? true : v === "1";
   };
 
-  document.addEventListener('DOMContentLoaded', syncAdmin);
+  global.__setTgNotifyEnabled = function (enabled) {
+    localStorage.setItem(NOTIFY_KEY, enabled ? "1" : "0");
+  };
+
+  global.TelegramBridge = {
+    ready: function () {
+      const u = getTgUser();
+      if (u.tg && u.tg.ready) u.tg.ready();
+      if (u.tg && u.tg.expand) u.tg.expand();
+      syncAdmin();
+    },
+    sendNotify: async function (opts) {
+      if (!global.__isTgNotifyEnabled()) return { ok: false, error: "disabled" };
+      if (!NOTIFY_URL || NOTIFY_URL.includes("BURAYA_KENDI_EXEC_LINKINI")) {
+        return { ok: false, error: "no_url" };
+      }
+
+      const o = opts || {};
+      const u = getTgUser();
+      const chatId = String(o.chatId || u.userId || "").trim();
+      if (!chatId) return { ok: false, error: "missing_user_id" };
+
+      const eventId = String(o.eventId || `${o.kind || "ev"}_${Math.floor(Date.now() / 60000)}`);
+      const prev = seenLocal.get(eventId) || 0;
+      if (Date.now() - prev < 60000) return { ok: true, deduped: true };
+      seenLocal.set(eventId, Date.now());
+
+      try {
+        const res = await fetch(NOTIFY_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({
+            user_id: chatId,
+            chat_id: chatId,
+            title: o.title || "Kıdem RPG",
+            body: o.body || "",
+            event_id: eventId
+          })
+        });
+        return await res.json().catch(() => ({ ok: true }));
+      } catch (e) {
+        return { ok: false, error: "network_error" };
+      }
+    }
+  };
+
+  // game.js içindeki otomatik bildirim çağrıları (Nöbet, Kervan, Kadim Han)
+  global.__tgNotify = function (kind, title, body) {
+    global.TelegramBridge.sendNotify({ kind, title, body });
+  };
+
+  document.addEventListener("DOMContentLoaded", syncAdmin);
 })(window);
