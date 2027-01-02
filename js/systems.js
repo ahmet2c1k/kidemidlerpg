@@ -1,39 +1,81 @@
 /* ==========================================================================
-   KIDEM RPG — TRAVIAN ELEMENT MADENCİLİĞİ, SİMYA/KUYUMCU & SÜRELİ MACERA
+   MU ONLINE 97d — ELEMENT MADENCİLİĞİ, SİMYA/KUYUMCU, KEŞİF & DOM EŞİTLEYİCİ
    ========================================================================== */
 (function (global) {
   const RES_DEFS = [
-    { key: 'herb', icon: '🌿', name: 'Şifa Bahçesi',   short: 'Şifa Otu',   baseRate: 18, perLv: 14, desc: 'Can İksiri & Can Cevheri için şifalı ot toplar.' },
-    { key: 'mana', icon: '💧', name: 'Ruh Pınarı',     short: 'Ruh Özü',    baseRate: 16, perLv: 13, desc: 'Ruh İksiri & Işınlanma Tomarı için öz biriktirir.' },
-    { key: 'ore',  icon: '💎', name: 'Cevher Madeni',  short: 'Ham Cevher', baseRate: 10, perLv: 9,  desc: 'Kut, Ruh, Can ve Köz Cevheri işlemek için cevher kazar.' },
-    { key: 'dust', icon: '✨', name: 'Rün Damarı',     short: 'Altın Tozu', baseRate: 8,  perLv: 7,  desc: 'Yüzük, Kolye ve Köz Cevheri üretimi için rün tozu çıkarır.' }
+    { key: 'herb', icon: '🌿', name: 'Lorencia Şifa Bahçesi', short: 'Şifa Otu',   baseRate: 18, perLv: 14 },
+    { key: 'mana', icon: '💧', name: 'Noria Mana Pınarı',     short: 'Mana Özü',   baseRate: 16, perLv: 13 },
+    { key: 'ore',  icon: '💎', name: 'Devias Cevher Madeni',  short: 'Ham Cevher', baseRate: 10, perLv: 9  },
+    { key: 'dust', icon: '✨', name: 'Kanturu Rün Damarı',    short: 'Rün Tozu',   baseRate: 8,  perLv: 7  }
   ];
 
   const CRAFT_RECIPES = [
-    // İksir & Tomar
-    { id: 'c_pot_hp',  cat: 'potion', title: '🧪 Can İksiri x5',        itemId: 'pot_hp',      qty: 5, cost: { herb: 20 },                 note: 'Savaşta otomatik can yeniler.' },
-    { id: 'c_pot_mp',  cat: 'potion', title: '💧 Ruh İksiri x5',        itemId: 'pot_mp',      qty: 5, cost: { mana: 20 },                 note: 'Yetenek kullanımı için ruh yeniler.' },
-    { id: 'c_tp_scr',  cat: 'potion', title: '⚡ Işınlanma Tomarı x1',  itemId: 'tp_scroll',   qty: 1, cost: { mana: 35, dust: 15 },       note: 'Haritada pususuz anında ışınlar.' },
-    { id: 'c_afk_scr', cat: 'potion', title: '🌙 Nöbet Tomarı x1',      itemId: 'afk_scroll',  qty: 1, cost: { herb: 30, mana: 30, dust: 20 }, note: 'Nöbet süresine +15 dk ekler.' },
-    // Cevher İşleme
-    { id: 'c_j_bless', cat: 'jewel',  title: '💎 Kut Cevheri x1',       itemId: 'jewel_bless', qty: 1, cost: { ore: 55 },                  note: '+6 seviyesine kadar %100 yükseltir.' },
-    { id: 'c_j_life',  cat: 'jewel',  title: '💚 Can Cevheri x1',       itemId: 'jewel_life',  qty: 1, cost: { ore: 75, herb: 35 },        note: 'Ekipmana +4 Ek Özellik basar.' },
-    { id: 'c_j_soul',  cat: 'jewel',  title: '🔷 Ruh Cevheri x1',       itemId: 'jewel_soul',  qty: 1, cost: { ore: 85, mana: 25 },        note: '+6’dan +9’a yükseltir.' },
-    { id: 'c_j_chaos', cat: 'jewel',  title: '🔥 Köz Cevheri x1',       itemId: 'jewel_chaos', qty: 1, cost: { ore: 110, dust: 45 },       note: '+10/+11 ve Kanat üretimi sağlar.' },
+    // İksir & Scroll
+    { id: 'c_pot_hp',  cat: 'potion',  title: 'Health Potion x5',       itemId: 'pot_hp',       qty: 5, cost: { herb: 20 },                 note: 'Savaşta otomatik HP yeniler.' },
+    { id: 'c_pot_mp',  cat: 'potion',  title: 'Mana Potion x5',         itemId: 'pot_mp',       qty: 5, cost: { mana: 20 },                 note: 'Skill kullanımı için MP yeniler.' },
+    { id: 'c_tp_scr',  cat: 'potion',  title: 'Town Portal Scroll x1',  itemId: 'tp_scroll',    qty: 1, cost: { mana: 35, dust: 15 },       note: 'Haritada pususuz anında ışınlar.' },
+    { id: 'c_afk_scr', cat: 'potion',  title: 'AFK Training Scroll x1', itemId: 'afk_scroll',   qty: 1, cost: { herb: 30, mana: 30, dust: 20 }, note: 'AFK süresine +15 dk ekler.' },
+    // Jewel İşleme
+    { id: 'c_j_bless', cat: 'jewel',   title: 'Jewel of Bless x1',      itemId: 'jewel_bless',  qty: 1, cost: { ore: 55 },                  note: '+6 seviyesine kadar %100 yükseltir.' },
+    { id: 'c_j_life',  cat: 'jewel',   title: 'Jewel of Life x1',       itemId: 'jewel_life',   qty: 1, cost: { ore: 75, herb: 35 },        note: 'Ekipmana +4 Option basar.' },
+    { id: 'c_j_soul',  cat: 'jewel',   title: 'Jewel of Soul x1',       itemId: 'jewel_soul',   qty: 1, cost: { ore: 85, mana: 25 },        note: '+6’dan +9’a yükseltir.' },
+    { id: 'c_j_chaos', cat: 'jewel',   title: 'Jewel of Chaos x1',      itemId: 'jewel_chaos',  qty: 1, cost: { ore: 110, dust: 45 },       note: 'Chaos Goblin +10/+11 ve Kanat.' },
     // Kuyumcu (Yüzük & Kolye)
-    { id: 'c_r_ice',   cat: 'jewelry', title: '💍 Ayaz Yüzüğü',         itemId: 'ring_ice',     qty: 1, cost: { dust: 120, ore: 40 },      excChance: 0.35, note: 'Buz Direnci + %35 Kutlu şansı!' },
-    { id: 'c_p_fire',  cat: 'jewelry', title: '📿 Od Kolyesi',          itemId: 'pendant_fire', qty: 1, cost: { dust: 150, ore: 50 },      excChance: 0.35, note: 'Ateş Direnci + %5 Hasar + %35 Kutlu!' },
-    { id: 'c_r_pois',  cat: 'jewelry', title: '💍 Ağı Yüzüğü',          itemId: 'ring_poison',  qty: 1, cost: { dust: 200, ore: 65 },      excChance: 0.40, note: 'Zehir Direnci + %40 Kutlu şansı!' },
-    { id: 'c_r_fire',  cat: 'jewelry', title: '💍 Od Yüzüğü',           itemId: 'ring_fire',    qty: 1, cost: { dust: 280, ore: 90 },      excChance: 0.45, note: 'Yüksek Savunma + %45 Kutlu şansı!' }
+    { id: 'c_r_ice',   cat: 'jewelry', title: 'Ring of Ice',            itemId: 'ring_ice',     qty: 1, cost: { dust: 120, ore: 40 },       excChance: 0.35, note: 'Ice Res + %35 Exc şansı!' },
+    { id: 'c_p_fire',  cat: 'jewelry', title: 'Pendant of Fire',        itemId: 'pendant_fire', qty: 1, cost: { dust: 150, ore: 50 },       excChance: 0.35, note: '+5% Damage + %35 Exc şansı!' },
+    { id: 'c_r_pois',  cat: 'jewelry', title: 'Ring of Poison',         itemId: 'ring_poison',  qty: 1, cost: { dust: 200, ore: 65 },       excChance: 0.40, note: 'Poison Res + %40 Exc şansı!' },
+    { id: 'c_r_fire',  cat: 'jewelry', title: 'Ring of Fire',           itemId: 'ring_fire',    qty: 1, cost: { dust: 280, ore: 90 },       excChance: 0.45, note: 'Yüksek Def + %45 Exc şansı!' }
   ];
 
   const ADVENTURE_DEFS = [
-    { id: 'adv_short', icon: '🌲', name: 'Bozkır İzleri',  baseMin: 5,  hpRisk: 0.08, desc: 'Hızlı keşif: Şifa Otu, Ruh Özü, Akçe ve TP.' },
-    { id: 'adv_mid',   icon: '🏚️', name: 'Eski Kurgan',    baseMin: 15, hpRisk: 0.16, desc: 'Orta sefer: Ham Cevher, Altın Tozu, %35 Cevher.' },
-    { id: 'adv_long',  icon: '🔥', name: 'Tamu Yarığı',    baseMin: 45, hpRisk: 0.25, desc: 'Uzun sefer: Bol Rün/Cevher, %55 Cevher, %25 Kutlu Takı!' }
+    { id: 'adv_short', icon: '🏰', name: 'Blood Castle Keşfi', baseMin: 5,  hpRisk: 0.08, desc: 'Hızlı sefer: Şifa Otu, Mana Özü, Zen ve EXP.' },
+    { id: 'adv_mid',   icon: '⚔️', name: 'Devil Square İzleri',baseMin: 15, hpRisk: 0.16, desc: 'Orta sefer: Ham Cevher, Rün Tozu, %35 Jewel.' },
+    { id: 'adv_long',  icon: '🌀', name: 'Kalima Yarığı',      baseMin: 45, hpRisk: 0.25, desc: 'Uzun sefer: Bol Cevher/Rün, %55 Jewel, %25 Exc Takı!' }
+  ];
+
+  const STATIC_TEXT_MAP = [
+    ['Kıdem RPG', 'MU Online 97d'],
+    ['Ötüken\'e Dön', 'Lorencia\'ya Dön'],
+    ['Ötüken', 'Lorencia'],
+    ['DİVAN • HAKİMİYET & KUZGUN', 'LORENCIA KONSEYİ • DARK RAVEN'],
+    ['Tahmini Kuzgun Süresi', 'Dark Raven Süresi'],
+    ['Kuzgunlar karargahta hazır.', 'Dark Raven birliği Lorencia\'da hazır.'],
+    ['Kuzgun Sal', 'Dark Raven Sal'],
+    ['Kuzgun', 'Dark Raven'],
+    ['DİVAN', 'KONSEY'],
+    ['TEKİL ELÇİ KUYRUĞU', 'LORENCIA ELÇİ KUYRUĞU'],
+    ['Ak Sakallı Elçi', 'Lorencia Habercisi'],
+    ['KÖY/HARİTA', 'LORENCIA/HARİTA'],
+    ['TURAN & ÖTÜKEN DİYARI', 'MU KITA HARİTASI'],
+    ['Kıdem', 'Reset'],
+    ['Akçe', 'Zen']
   ];
 
   let activeCraftTab = 'potion';
+
+  function syncMuDomLabels() {
+    if (document.title && document.title.includes('Kıdem')) {
+      document.title = 'MU Online 97d • Idle Commander';
+    }
+    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null);
+    let node;
+    while ((node = walker.nextNode())) {
+      const p = node.parentNode;
+      if (!p || p.tagName === 'SCRIPT' || p.tagName === 'STYLE') continue;
+      let txt = node.nodeValue;
+      if (!txt || !txt.trim()) continue;
+      let changed = false;
+      for (const [from, to] of STATIC_TEXT_MAP) {
+        if (txt.includes(from)) {
+          txt = txt.split(from).join(to);
+          changed = true;
+        }
+      }
+      if (txt.trim() === 'CAN') { txt = 'HP'; changed = true; }
+      if (txt.trim() === 'RUH') { txt = 'MP'; changed = true; }
+      if (changed) node.nodeValue = txt;
+    }
+  }
 
   function fmtClock(ts) {
     const d = new Date(ts);
@@ -50,7 +92,7 @@
   }
 
   function notifyScheduled(kind, title, durationMs, extraNote) {
-    if (!global.__tgNotify || durationMs < 60000) return; // 1 dk altı spam yapmasın
+    if (!global.__tgNotify || durationMs < 60000) return;
     const endAt = Date.now() + durationMs;
     const mins = Math.max(1, Math.round(durationMs / 60000));
     const body = `Süre: ${mins} dk • Saat ${fmtClock(endAt)}'de burada ol!${extraNote ? ' ' + extraNote : ''}`;
@@ -63,8 +105,8 @@
       app.state.trv = {
         res: { herb: 30, mana: 30, ore: 20, dust: 15 },
         fields: { herb: 1, mana: 1, ore: 1, dust: 1 },
-        fieldQueue: null, // { key, targetLv, startAt, endAt }
-        adventure: null,  // { id, name, icon, startAt, endAt, durMs }
+        fieldQueue: null,
+        adventure: null,
         lastTs: Date.now()
       };
     }
@@ -80,8 +122,8 @@
     const trv = ensureTrvState(app);
     const def = RES_DEFS.find(r => r.key === key);
     const lv = (trv.fields && trv.fields[key]) || 1;
-    const kdBonus = 1 + ((app.state.resets || 0) * 0.08);
-    return Math.round((def.baseRate + (lv - 1) * def.perLv) * kdBonus);
+    const rrBonus = 1 + ((app.state.resets || 0) * 0.08);
+    return Math.round((def.baseRate + (lv - 1) * def.perLv) * rrBonus);
   }
 
   function accrueResources(app) {
@@ -93,39 +135,38 @@
     const cap = getResCap(app);
     RES_DEFS.forEach(r => {
       const ratePerSec = getHourlyRate(app, r.key) / 3600;
-      const cur = Number(trv.res[r.key]) || 0;
-      trv.res[r.key] = Math.min(cap, cur + ratePerSec * dtSec);
+      trv.res[r.key] = Math.min(cap, (Number(trv.res[r.key]) || 0) + ratePerSec * dtSec);
     });
     trv.lastTs = now;
 
-    // Alan yükseltme kuyruğu kontrolü
     if (trv.fieldQueue && now >= trv.fieldQueue.endAt) {
       const q = trv.fieldQueue;
       trv.fields[q.key] = q.targetLv;
       trv.fieldQueue = null;
       const def = RES_DEFS.find(r => r.key === q.key);
-      app.addReport('win', `🌿 ${def.name} → Sv.${q.targetLv}`, `Saatlik ${def.short} üretimi +${getHourlyRate(app, q.key)}/sa oldu!`, 'mob_skeleton', [`[Oba] ${def.name} Sv.${q.targetLv} tamamlandı.`]);
-      app.pushToast(`${def.name} Sv.${q.targetLv} tamamlandı!`, 'ok');
+      app.addReport('win', `${def.icon} ${def.name} → Lv.${q.targetLv}`, `Saatlik ${def.short} üretimi +${getHourlyRate(app, q.key)}/sa oldu!`, 'mob_skeleton', [`[Maden] ${def.name} Lv.${q.targetLv}`]);
+      app.pushToast(`${def.name} Lv.${q.targetLv} tamamlandı!`, 'ok');
       app.save();
     }
   }
 
   function getFieldUpgradeCost(lv) {
-    const zen = Math.round(3500 * Math.pow(1.42, lv - 1));
-    const ore = Math.round(12 * Math.pow(1.35, lv - 1));
-    const dust = Math.round(8 * Math.pow(1.32, lv - 1));
-    return { zen, ore, dust };
+    return {
+      zen:  Math.round(3500 * Math.pow(1.42, lv - 1)),
+      ore:  Math.round(12 * Math.pow(1.35, lv - 1)),
+      dust: Math.round(8 * Math.pow(1.32, lv - 1))
+    };
   }
 
   function startFieldUpgrade(app, key) {
     const trv = ensureTrvState(app);
     if (trv.fieldQueue) return app.pushToast('Zaten yükselen bir kaynak alanı var!', 'warn');
     const lv = trv.fields[key] || 1;
-    if (lv >= 15) return app.pushToast('Bu alan maksimum seviyede (Sv.15)!', 'info');
+    if (lv >= 15) return app.pushToast('Maksimum seviye (Lv.15)!', 'info');
     const cost = getFieldUpgradeCost(lv);
-    if (app.state.zen < cost.zen) return app.pushToast(`Yetersiz Akçe (${cost.zen.toLocaleString()})`, 'warn');
+    if (app.state.zen < cost.zen) return app.pushToast(`Yetersiz Zen (${cost.zen.toLocaleString()})`, 'warn');
     if ((trv.res.ore || 0) < cost.ore) return app.pushToast(`Yetersiz Ham Cevher (${cost.ore})`, 'warn');
-    if ((trv.res.dust || 0) < cost.dust) return app.pushToast(`Yetersiz Altın Tozu (${cost.dust})`, 'warn');
+    if ((trv.res.dust || 0) < cost.dust) return app.pushToast(`Yetersiz Rün Tozu (${cost.dust})`, 'warn');
 
     app.state.zen -= cost.zen;
     trv.res.ore -= cost.ore;
@@ -137,7 +178,7 @@
     trv.fieldQueue = { key, targetLv: lv + 1, startAt: now, endAt: now + durSec * 1000 };
 
     const def = RES_DEFS.find(r => r.key === key);
-    notifyScheduled('field_upg', `⛏️ ${def.name} Sv.${lv + 1} Başladı`, durSec * 1000, 'Üretim artışı seni bekliyor.');
+    notifyScheduled('field_upg', `${def.icon} ${def.name} Lv.${lv + 1} Başladı`, durSec * 1000, 'Üretim artışı seni bekliyor.');
     app.pushToast(`${def.name} yükseltmesi başladı (${fmtRem(durSec * 1000)})`, 'ok');
     app.save();
     renderAllTrvUI(app);
@@ -162,11 +203,9 @@
     });
     if (!app.addItemToInv(item)) return app.pushToast('Çanta dolu (40/40)!', 'warn');
 
-    for (const [k, need] of Object.entries(rec.cost)) {
-      trv.res[k] -= need;
-    }
+    for (const [k, need] of Object.entries(rec.cost)) trv.res[k] -= need;
     const label = app.fmtItem(item);
-    app.addReport(isExc ? 'golden' : 'win', `⚒️ Üretildi: ${label}`, `Atölyede elementlerden işlendi.`, isExc ? 'mob_golden_dragon' : 'mob_skeleton', [`[Atölye] ${label} üretildi.`]);
+    app.addReport(isExc ? 'golden' : 'win', `⚒️ Üretildi: ${label}`, 'MU Atölyesinde elementlerden işlendi.', isExc ? 'mob_golden_dragon' : 'mob_skeleton', [`[Atölye] ${label}`]);
     app.pushToast(`Üretildi: ${label}`, 'ok');
     app.save();
     app.renderAll();
@@ -175,7 +214,7 @@
 
   function startAdventure(app, advId) {
     const trv = ensureTrvState(app);
-    if (trv.adventure) return app.pushToast('Kahraman zaten bir macerada!', 'warn');
+    if (trv.adventure) return app.pushToast('Kahraman zaten bir keşif seferinde!', 'warn');
     const def = ADVENTURE_DEFS.find(a => a.id === advId);
     if (!def) return;
     const wingMult = app.getWingSpeedMult ? app.getWingSpeedMult() : 1;
@@ -184,8 +223,8 @@
     const now = Date.now();
     trv.adventure = { id: def.id, name: def.name, icon: def.icon, startAt: now, endAt: now + durMs, durMs };
 
-    notifyScheduled('hero_adv', `${def.icon} Kahraman Macerası: ${def.name}`, durMs, 'Ganimetini toplamayı unutma!');
-    app.addReport('win', `${def.icon} Macera Başladı: ${def.name}`, `Tahmini dönüş: <strong>Saat ${fmtClock(now + durMs)}</strong> (${fmtRem(durMs)})`, 'mob_skeleton', [`[Macera] ${def.name} başlatıldı.`]);
+    notifyScheduled('hero_adv', `${def.icon} ${def.name} Başladı`, durMs, 'Ganimetini toplamayı unutma!');
+    app.addReport('win', `${def.icon} Keşif Başladı: ${def.name}`, `Tahmini dönüş: <strong>Saat ${fmtClock(now + durMs)}</strong> (${fmtRem(durMs)})`, 'mob_skeleton', [`[Keşif] ${def.name} başlatıldı.`]);
     app.pushToast(`${def.name} başladı! Dönüş: ${fmtClock(now + durMs)}`, 'ok');
     app.save();
     renderAllTrvUI(app);
@@ -197,11 +236,11 @@
     if (!adv || Date.now() < adv.endAt) return;
     const def = ADVENTURE_DEFS.find(a => a.id === adv.id) || ADVENTURE_DEFS[0];
     const lv = app.state.level || 1;
-    const kd = app.state.resets || 0;
+    const rr = app.state.resets || 0;
     const mult = def.id === 'adv_long' ? 5 : (def.id === 'adv_mid' ? 2.2 : 1);
 
-    const gZen = Math.round((2800 + lv * 180) * mult * (1 + kd * 0.15));
-    const gExp = Math.round((950 + lv * 140) * mult * (1 + kd * 0.15));
+    const gZen = Math.round((4500 + lv * 220) * mult * (1 + rr * 0.15));
+    const gExp = Math.round((2200 + lv * 350) * mult * (1 + rr * 0.15));
     const cap = getResCap(app);
 
     const gHerb = Math.round((12 + Math.random() * 14) * mult);
@@ -234,17 +273,15 @@
 
     trv.adventure = null;
     const dropTxt = drops.length ? `<br>Nadir Ganimet: <strong class="exc">${drops.join(', ')}</strong>` : '';
-    const summary = `+${gExp.toLocaleString()} TP • +${gZen.toLocaleString()} Akçe<br>🌿+${gHerb} 💧+${gMana} 💎+${gOre} ✨+${gDust}${dropTxt}`;
-    app.addReport(drops.length ? 'golden' : 'win', `${def.icon} Macera Raporu: ${def.name}`, summary, drops.length ? 'mob_golden_dragon' : 'mob_skeleton', [`[Macera] ${def.name} tamamlandı.`]);
+    const summary = `+${gExp.toLocaleString()} EXP • +${gZen.toLocaleString()} Zen<br>🌿+${gHerb} 💧+${gMana} 💎+${gOre} ✨+${gDust}${dropTxt}`;
+    app.addReport(drops.length ? 'golden' : 'win', `${def.icon} Keşif Raporu: ${def.name}`, summary, drops.length ? 'mob_golden_dragon' : 'mob_skeleton', [`[Keşif] ${def.name} tamamlandı.`]);
     app.pushToast(`${def.name} ganimeti toplandı!`, 'ok');
     app.save();
     app.renderAll();
     renderAllTrvUI(app);
   }
 
-  /* ==================== UI ENJEKSİYON & RENDER ==================== */
   function ensureContainers() {
-    // 1. Üst Kaynak Çubuğu (Body başına, header sonrasına)
     if (!document.getElementById('trvResBar')) {
       const hdr = document.querySelector('header') || document.querySelector('.top-hud') || document.body.firstElementChild;
       const bar = document.createElement('div');
@@ -253,14 +290,12 @@
       if (hdr && hdr.parentNode) hdr.parentNode.insertBefore(bar, hdr.nextSibling);
       else document.body.prepend(bar);
     }
-    // 2. Süreli Kahraman Macerası Paneli (tabSefer içine, afkPanelWrap üstüne)
     const afkWrap = document.getElementById('afkPanelWrap');
     if (afkWrap && !document.getElementById('trvAdvPanel')) {
       const advDiv = document.createElement('div');
       advDiv.id = 'trvAdvPanel';
       afkWrap.parentNode.insertBefore(advDiv, afkWrap);
     }
-    // 3. Oba Kaynak Alanları + Simya/Kuyumcu Atölyesi (kPane_hq içine)
     const hqPane = document.getElementById('kPane_hq');
     if (hqPane && !document.getElementById('trvVillageModules')) {
       const vDiv = document.createElement('div');
@@ -280,7 +315,6 @@
     const cap = getResCap(app);
     const now = Date.now();
 
-    // 1. Üst Kaynak Çubuğu
     const bar = document.getElementById('trvResBar');
     if (bar) {
       bar.innerHTML = RES_DEFS.map(r => {
@@ -298,7 +332,6 @@
       });
     }
 
-    // 2. Süreli Kahraman Macerası Paneli
     const advEl = document.getElementById('trvAdvPanel');
     if (advEl) {
       const adv = trv.adventure;
@@ -309,12 +342,12 @@
         const pct = Math.min(100, Math.round(((now - adv.startAt) / Math.max(1, adv.durMs)) * 100));
         inner = `<div class="trv-adv-active">
           <div style="display:flex;justify-content:space-between;align-items:center;font-size:11px;font-weight:900;">
-            <span>${adv.icon} ${adv.name}</span>
+            <span class="gold">${adv.icon} ${adv.name}</span>
             <span class="${done ? 'exc' : 'gold'}">${done ? '✔ TAMAMLANDI' : ('⏱ ' + fmtRem(rem) + ' (Saat ' + fmtClock(adv.endAt) + ')')}</span>
           </div>
           <div class="exp-prog-wrap"><div class="exp-prog-fill" style="width:${pct}%"></div><div class="exp-prog-pct">${pct}%</div></div>
           ${done
-            ? `<button class="g-btn gold-cta full" id="btnTrvClaimAdv">🎁 Macerayı Tamamla &amp; Raporu Aç</button>`
+            ? `<button class="g-btn gold-cta full" id="btnTrvClaimAdv">🎁 Keşfi Tamamla &amp; Raporu Aç</button>`
             : `<div class="muted" style="font-size:9.5px;text-align:center;">Oyunu kapatsan da süre akar. Saat <strong>${fmtClock(adv.endAt)}</strong>'de dönüp toplayabilirsin.</div>`}
         </div>`;
       } else {
@@ -332,7 +365,7 @@
         }).join('') + `</div>`;
       }
       advEl.innerHTML = `<div class="ornate-panel" style="margin-bottom:7px;">
-        <div class="panel-head"><span>🧭 KAHRAMAN MACERASI (Tıkla &amp; Bekle)</span><small>Kanat Hızı: ${app.getWingSpeedMult ? app.getWingSpeedMult() : 1}x</small></div>
+        <div class="panel-head"><span>🧭 MU KEŞİF SEFERLERİ (Tıkla &amp; Bekle)</span><small>Kanat Hızı: ${app.getWingSpeedMult ? app.getWingSpeedMult() : 1}x</small></div>
         ${inner}
       </div>`;
       if (document.getElementById('btnTrvClaimAdv')) {
@@ -343,7 +376,6 @@
       });
     }
 
-    // 3. Oba Kaynak Alanları + Simya/Kuyumcu Atölyesi
     const vEl = document.getElementById('trvVillageModules');
     if (vEl) {
       const fq = trv.fieldQueue;
@@ -352,15 +384,15 @@
         const rate = getHourlyRate(app, r.key);
         const cost = getFieldUpgradeCost(lv);
         const isUpgrading = fq && fq.key === r.key;
-        const remTxt = isUpgrading ? `⏱ ${fmtRem(fq.endAt - now)}` : (lv >= 15 ? 'MAX' : `Sv.${lv + 1}`);
+        const remTxt = isUpgrading ? ('⏱ ' + fmtRem(fq.endAt - now)) : (lv >= 15 ? 'MAX' : ('Lv.' + (lv + 1)));
         return `<div class="trv-field-card">
           <div class="trv-field-head">
             <span class="trv-field-name">${r.icon} ${r.name}</span>
-            <span class="trv-field-badge">Sv.${lv}</span>
+            <span class="trv-field-badge">Lv.${lv}</span>
           </div>
-          <div class="trv-field-meta">Üretim: <strong class="exc">+${rate}/sa</strong> • Depo: ${Math.floor(trv.res[r.key] || 0)}/${cap}</div>
-          <div class="trv-field-meta" style="font-size:8.5px;">Bedel: ${cost.zen.toLocaleString()} Akçe • 💎${cost.ore} • ✨${cost.dust}</div>
-          <button class="g-btn sm ${isUpgrading ? '' : 'gold-cta'} full" data-upg-field="${r.key}" ${fq || lv >= 15 ? 'disabled' : ''}>${isUpgrading ? remTxt : (lv >= 15 ? '★ MAX' : `⬆️ Yükselt (${remTxt})`)}</button>
+          <div class="trv-field-meta">Üretim: <strong class="exc">+${rate}/sa</strong> • Vault: ${Math.floor(trv.res[r.key] || 0)}/${cap}</div>
+          <div class="trv-field-meta" style="font-size:8.5px;">Bedel: ${cost.zen.toLocaleString()} Zen • 💎${cost.ore} • ✨${cost.dust}</div>
+          <button class="g-btn sm ${isUpgrading ? '' : 'gold-cta'} full" data-upg-field="${r.key}" ${fq || lv >= 15 ? 'disabled' : ''}>${isUpgrading ? remTxt : (lv >= 15 ? '★ MAX' : '⬆️ Yükselt (' + remTxt + ')')}</button>
         </div>`;
       }).join('');
 
@@ -383,15 +415,15 @@
 
       vEl.innerHTML = `
         <div class="ornate-panel">
-          <div class="panel-head"><span>⛏️ OBA KAYNAK ALANLARI (Element &amp; Cevher)</span><small>Depo Tavanı: ${cap}</small></div>
+          <div class="panel-head"><span>⛏️ MU ELEMENT &amp; CEVHER ALANLARI</span><small>Vault Tavanı: ${cap}</small></div>
           <div class="trv-fields-grid">${fieldsHtml}</div>
         </div>
         <div class="ornate-panel">
           <div class="panel-head"><span>⚗️ SİMYA &amp; KUYUMCU ATÖLYESİ</span><small>Elementlerden Üret</small></div>
           <div class="trv-craft-tabs">
-            <button class="tab-pill ${activeCraftTab === 'potion' ? 'active' : ''}" data-ctab="potion" style="flex:1;">🧪 İksir</button>
-            <button class="tab-pill ${activeCraftTab === 'jewel' ? 'active' : ''}" data-ctab="jewel" style="flex:1;">💎 Cevher</button>
-            <button class="tab-pill ${activeCraftTab === 'jewelry' ? 'active' : ''}" data-ctab="jewelry" style="flex:1;">💍 Takı</button>
+            <button class="tab-pill ${activeCraftTab === 'potion' ? 'active' : ''}" data-ctab="potion" style="flex:1;">İksir</button>
+            <button class="tab-pill ${activeCraftTab === 'jewel' ? 'active' : ''}" data-ctab="jewel" style="flex:1;">Jewel</button>
+            <button class="tab-pill ${activeCraftTab === 'jewelry' ? 'active' : ''}" data-ctab="jewelry" style="flex:1;">Takı</button>
           </div>
           <div class="trv-craft-list">${recipesHtml}</div>
         </div>
@@ -409,15 +441,14 @@
     }
   }
 
-  /* ==================== MEVCUT OYUNA KANCALAMA (HOOK) ==================== */
   function attachToGame() {
+    syncMuDomLabels();
     const app = global.muApp;
     if (!app) {
       setTimeout(attachToGame, 250);
       return;
     }
 
-    // 1. Nöbet başlatıldığında "Saat XX:XX'de burada ol" Telegram ajanda bildirimi
     const origToggleAfk = app.toggleAfkMode.bind(app);
     app.toggleAfkMode = function () {
       const wasActive = Boolean(this.state && this.state.afk && this.state.afk.active);
@@ -426,12 +457,11 @@
         const mins = Math.min(60, this.state.afk.budgetMin || 0);
         if (mins >= 1) {
           const mpObj = (typeof MAPS !== 'undefined' && Array.isArray(MAPS)) ? MAPS.find(m => m.id === this.state.currentMapId) : null;
-          notifyScheduled('afk_start', `🌙 Nöbet Başladı (${mpObj ? mpObj.name : this.state.currentMapId})`, mins * 60000, 'Ganimetini toplamayı unutma!');
+          notifyScheduled('afk_start', `🌙 AFK Başladı (${mpObj ? mpObj.name : this.state.currentMapId})`, mins * 60000, 'Ganimetini toplamayı unutma!');
         }
       }
     };
 
-    // 2. Kervan gönderildiğinde 1 dk+ ise Telegram ajanda bildirimi
     const origSendCaravan = app.sendCaravan.bind(app);
     app.sendCaravan = function (desc, zenCost, payloadObj) {
       const prevLen = (this.state && this.state.caravans) ? this.state.caravans.length : 0;
@@ -439,20 +469,19 @@
       if (this.state && this.state.caravans && this.state.caravans.length > prevLen) {
         const last = this.state.caravans[this.state.caravans.length - 1];
         if (last && last.durMs >= 60000) {
-          notifyScheduled('caravan_start', `🐎 Kervan Yola Çıktı: ${desc}`, last.durMs, 'Teslimat raporunu kontrol et.');
+          notifyScheduled('caravan_start', `🐎 Lorencia Kervanı: ${desc}`, last.durMs, 'Teslimat raporunu kontrol et.');
         }
       }
     };
 
-    // 3. renderAll kancası
     const origRenderAll = app.renderAll.bind(app);
     app.renderAll = function () {
       origRenderAll();
       accrueResources(this);
       renderAllTrvUI(this);
+      syncMuDomLabels();
     };
 
-    // 4. Canlı 1 sn döngü
     setInterval(() => {
       if (!app.state) return;
       accrueResources(app);
