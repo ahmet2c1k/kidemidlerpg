@@ -1,0 +1,341 @@
+/* ==========================================================================
+   KIDEM RPG — TRAVIAN LEGENDS TARZI PARCHMENT & STRATEJİ TEMASI (travian-theme.css)
+   ========================================================================== */
+
+:root {
+  --trv-wood-dark: #2b1e14;
+  --trv-wood-mid: #473220;
+  --trv-wood-light: #6b4b2e;
+  --trv-parchment: #f3e6ca;
+  --trv-parchment-2: #e6d2aa;
+  --trv-parchment-inset: #dfd0ae;
+  --trv-ink: #2a1c11;
+  --trv-ink-muted: #6b543c;
+  --trv-green-hi: #8cc63f;
+  --trv-green-lo: #4d7c0f;
+  --trv-gold-hi: #d97706;
+  --trv-gold-bright: #f59e0b;
+  --trv-border: #9a7446;
+  --trv-border-dark: #5c3f21;
+  --trv-red: #b91c1c;
+  --trv-cyan: #0e7490;
+}
+
+/* Genel Zemin: Travian sıcak köy/parşömen havası */
+body {
+  background: radial-gradient(circle at top, #5d7438 0%, #3d4f22 45%, #232d14 100%) !important;
+  color: var(--trv-ink) !important;
+  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif !important;
+}
+
+/* Üst Header: Koyu Meşe Çerçeve */
+header, .top-hud, .app-header {
+  background: linear-gradient(180deg, var(--trv-wood-mid), var(--trv-wood-dark)) !important;
+  border-bottom: 3px solid var(--trv-border) !important;
+  color: #fef3c7 !important;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35) !important;
+}
+
+/* Ana Paneller: Travian Parşömen Kartları */
+.ornate-panel, .outpost-banner, .mu-stat-card, .rep-card, .exp-item-card, .market-row, .lb-row {
+  background: linear-gradient(180deg, var(--trv-parchment) 0%, var(--trv-parchment-2) 100%) !important;
+  border: 2px solid var(--trv-border) !important;
+  border-radius: 8px !important;
+  color: var(--trv-ink) !important;
+  box-shadow: 0 3px 0 var(--trv-border-dark), inset 0 1px 0 rgba(255, 255, 255, 0.65) !important;
+}
+
+.panel-head, .m-head {
+  background: linear-gradient(180deg, var(--trv-wood-light), var(--trv-wood-mid)) !important;
+  color: #fef3c7 !important;
+  padding: 6px 10px !important;
+  border-radius: 5px !important;
+  margin: -2px -2px 8px -2px !important;
+  border: 1px solid var(--trv-border-dark) !important;
+  font-weight: 800 !important;
+}
+.panel-head small, .m-head small { color: #fde68a !important; }
+
+/* Metin Renkleri (Parşömen üstü yüksek okunurluk) */
+.muted { color: var(--trv-ink-muted) !important; }
+.gold  { color: #9a3412 !important; font-weight: 800; }
+.exc   { color: #15803d !important; font-weight: 800; }
+.red   { color: var(--trv-red) !important; font-weight: 800; }
+.luck  { color: #0369a1 !important; font-weight: 800; }
+.boss-c { color: #7e22ce !important; font-weight: 800; }
+
+/* Header içi altın yazılar açık kalsın */
+header .gold, .top-hud .gold, .panel-head .gold, .trv-res-bar .gold {
+  color: #fde68a !important;
+}
+header .muted, .top-hud .muted { color: #d6c5a9 !important; }
+
+/* Travian Tarzı 3D Butonlar */
+.g-btn {
+  background: linear-gradient(180deg, #f8edd6 0%, #dcc393 100%) !important;
+  color: var(--trv-ink) !important;
+  border: 1.5px solid var(--trv-border-dark) !important;
+  border-radius: 6px !important;
+  box-shadow: 0 2px 0 var(--trv-border-dark), inset 0 1px 0 rgba(255,255,255,0.75) !important;
+  font-weight: 800 !important;
+  transition: transform 0.08s ease;
+}
+.g-btn:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow: none !important;
+}
+.g-btn.gold-cta, .g-btn.exc-btn {
+  background: linear-gradient(180deg, var(--trv-green-hi) 0%, var(--trv-green-lo) 100%) !important;
+  color: #ffffff !important;
+  border-color: #365314 !important;
+  box-shadow: 0 2px 0 #365314, inset 0 1px 0 rgba(255,255,255,0.4) !important;
+  text-shadow: 0 1px 1px rgba(0,0,0,0.45);
+}
+.g-btn.cyan {
+  background: linear-gradient(180deg, #38bdf8 0%, #0284c7 100%) !important;
+  color: #ffffff !important;
+  border-color: #075985 !important;
+  box-shadow: 0 2px 0 #075985 !important;
+}
+.g-btn.danger, .g-btn.flee-btn {
+  background: linear-gradient(180deg, #ef4444 0%, #b91c1c 100%) !important;
+  color: #ffffff !important;
+  border-color: #7f1d1d !important;
+  box-shadow: 0 2px 0 #7f1d1d !important;
+}
+.g-btn.boss-cta {
+  background: linear-gradient(180deg, #a855f7 0%, #6b21a8 100%) !important;
+  color: #ffffff !important;
+  border-color: #4c1d95 !important;
+  box-shadow: 0 2px 0 #4c1d95 !important;
+}
+.g-btn:disabled { opacity: 0.52 !important; filter: grayscale(0.4); }
+
+/* Alt Navigasyon ve Sekme Hapları */
+.bottom-nav, nav.nav-bar {
+  background: linear-gradient(180deg, var(--trv-wood-mid), var(--trv-wood-dark)) !important;
+  border-top: 3px solid var(--trv-border) !important;
+}
+.nav-tab { color: #d6c5a9 !important; }
+.nav-tab.active {
+  background: linear-gradient(180deg, rgba(140,198,63,0.28), rgba(77,124,15,0.38)) !important;
+  color: #fef08a !important;
+  border-radius: 6px !important;
+}
+.tab-pill {
+  background: var(--trv-parchment-inset) !important;
+  color: var(--trv-ink) !important;
+  border: 1.5px solid var(--trv-border) !important;
+  border-radius: 6px !important;
+  font-weight: 800 !important;
+}
+.tab-pill.active {
+  background: linear-gradient(180deg, var(--trv-green-hi), var(--trv-green-lo)) !important;
+  color: #ffffff !important;
+  border-color: #365314 !important;
+}
+
+/* Modal Pencere */
+#modalBox {
+  background: linear-gradient(180deg, var(--trv-parchment), var(--trv-parchment-2)) !important;
+  border: 3px solid var(--trv-wood-light) !important;
+  border-radius: 10px !important;
+  color: var(--trv-ink) !important;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55) !important;
+}
+
+/* Savaş Günlüğü: Koyu Parşömen / Taş Kontrast */
+.mu-blue-log {
+  background: #231a12 !important;
+  border: 1.5px solid var(--trv-border-dark) !important;
+  color: #f3e6ca !important;
+  border-radius: 6px !important;
+}
+.exp-prog-wrap {
+  background: #3a2a1c !important;
+  border: 1px solid var(--trv-border-dark) !important;
+  border-radius: 5px !important;
+}
+.exp-prog-pct { color: #ffffff !important; text-shadow: 0 1px 2px #000 !important; }
+
+/* Envanter & Ekipman Hücreleri */
+.inv-cell, .eq-box {
+  background: #dfd0ae !important;
+  border: 1.5px solid var(--trv-border) !important;
+  border-radius: 6px !important;
+}
+.inv-cell.has-it { background: #e9dcc0 !important; }
+
+/* ==========================================================================
+   YENİ TRAVIAN MODÜLLERİ: ÜST KAYNAK ÇUBUĞU, ALANLAR, ATÖLYE & MACERALAR
+   ========================================================================== */
+
+/* 1. Travian Üst Element Kaynak Çubuğu */
+.trv-res-bar {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 5px;
+  padding: 6px 8px;
+  background: linear-gradient(180deg, #3c2a1b 0%, #261a10 100%);
+  border-bottom: 2px solid var(--trv-border);
+  position: sticky;
+  top: 0;
+  z-index: 45;
+  box-shadow: 0 3px 8px rgba(0,0,0,0.3);
+}
+.trv-res-chip {
+  background: rgba(243, 230, 202, 0.12);
+  border: 1px solid rgba(217, 165, 92, 0.42);
+  border-radius: 6px;
+  padding: 3px 5px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  color: #fef3c7;
+  cursor: pointer;
+}
+.trv-res-top {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 11px;
+  font-weight: 900;
+}
+.trv-res-rate {
+  font-size: 8.5px;
+  color: #a3e635;
+  font-weight: 700;
+}
+.trv-res-mini-bar {
+  width: 100%;
+  height: 3px;
+  background: rgba(0,0,0,0.45);
+  border-radius: 2px;
+  margin-top: 2px;
+  overflow: hidden;
+}
+.trv-res-mini-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #84cc16, #eab308);
+}
+
+/* 2. Oba Çevresi Kaynak Alanları (Travian Tarla Izgarası) */
+.trv-fields-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 7px;
+  margin-top: 6px;
+}
+.trv-field-card {
+  background: linear-gradient(180deg, #fbf3e1 0%, #ead8b2 100%);
+  border: 2px solid var(--trv-border);
+  border-radius: 8px;
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  position: relative;
+}
+.trv-field-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+}
+.trv-field-badge {
+  background: var(--trv-wood-mid);
+  color: #fde68a;
+  font-size: 9.5px;
+  font-weight: 900;
+  padding: 2px 6px;
+  border-radius: 10px;
+  border: 1px solid var(--trv-border);
+}
+.trv-field-name {
+  font-size: 11px;
+  font-weight: 900;
+  color: var(--trv-ink);
+}
+.trv-field-meta {
+  font-size: 9.5px;
+  color: var(--trv-ink-muted);
+}
+
+/* 3. Simya & Kuyumcu Atölyesi */
+.trv-craft-tabs {
+  display: flex;
+  gap: 5px;
+  margin-bottom: 7px;
+}
+.trv-craft-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.trv-craft-row {
+  background: #fbf3e1;
+  border: 1.5px solid var(--trv-border);
+  border-radius: 7px;
+  padding: 7px 8px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.trv-craft-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.trv-craft-title {
+  font-size: 11px;
+  font-weight: 900;
+  color: var(--trv-ink);
+}
+.trv-craft-cost {
+  font-size: 9.5px;
+  color: var(--trv-ink-muted);
+}
+
+/* 4. Süreli Kahraman Macerası Kartları */
+.trv-adv-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  margin-top: 6px;
+}
+@media (max-width: 380px) {
+  .trv-adv-grid { grid-template-columns: 1fr; }
+}
+.trv-adv-card {
+  background: linear-gradient(180deg, #fbf3e1 0%, #ead8b2 100%);
+  border: 1.5px solid var(--trv-border);
+  border-radius: 7px;
+  padding: 7px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 5px;
+  text-align: center;
+}
+.trv-adv-card h4 {
+  margin: 0;
+  font-size: 11px;
+  font-weight: 900;
+  color: var(--trv-ink);
+}
+.trv-adv-desc {
+  font-size: 9px;
+  color: var(--trv-ink-muted);
+  line-height: 1.3;
+}
+.trv-adv-active {
+  background: linear-gradient(180deg, #fef9c3 0%, #fde68a 100%);
+  border: 2px solid #b45309;
+  border-radius: 8px;
+  padding: 9px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
