@@ -1,47 +1,42 @@
 /* ==========================================================================
-   KIDEM RPG — TRAVIAN LEGENDS PARCHMENT & STRATEJİ TEMASI v2 (.css)
-   Tüm paneller, raporlar, Divan, Harita ve kontrast uyumsuzlukları giderildi.
+   MU ONLINE 97d — BİRLEŞİK KOYU OBSİDYEN & ANTİK ALTIN TEMASI (travian-theme.css)
+   Tüm eski ve yeni paneller tek renk bütünlüğüne oturtuldu.
    ========================================================================== */
 
 :root {
-  --trv-wood-dark: #2b1e14;
-  --trv-wood-mid: #473220;
-  --trv-wood-light: #6b4b2e;
-  --trv-parchment: #f3e6ca;
-  --trv-parchment-2: #e6d2aa;
-  --trv-parchment-inset: #dfd0ae;
-  --trv-parchment-soft: #fbf3e1;
-  --trv-ink: #2a1c11;
-  --trv-ink-soft: #4a3520;
-  --trv-ink-muted: #6b543c;
-  --trv-green-hi: #8cc63f;
-  --trv-green-lo: #4d7c0f;
-  --trv-border: #9a7446;
-  --trv-border-dark: #5c3f21;
-  --trv-red: #b91c1c;
+  --mu-bg-deep: #0b0a0f;
+  --mu-panel-top: #1a1622;
+  --mu-panel-bot: #110e17;
+  --mu-inset: #15121d;
+  --mu-inset-hi: #1f1a29;
+  --mu-border: #7a5c2e;
+  --mu-border-hi: #c49645;
+  --mu-border-dim: #3d3124;
+  --mu-ink: #efe6d5;
+  --mu-muted: #a69984;
+  --mu-gold: #f5c451;
+  --mu-exc: #4ade80;
+  --mu-blue: #60a5fa;
+  --mu-crimson-hi: #dc2626;
+  --mu-crimson-lo: #7f1d1d;
 }
 
-/* Genel Zemin: Travian sıcak köy/parşömen havası */
 body {
-  background: radial-gradient(circle at top, #5d7438 0%, #3d4f22 45%, #232d14 100%) !important;
-  color: var(--trv-ink) !important;
+  background: radial-gradient(circle at top, #1f1928 0%, #100d15 55%, #08070b 100%) !important;
+  color: var(--mu-ink) !important;
   font-family: 'Segoe UI', system-ui, -apple-system, sans-serif !important;
 }
 
-/* Üst Header: Koyu Meşe Çerçeve */
-header, .top-hud, .app-header {
-  background: linear-gradient(180deg, var(--trv-wood-mid), var(--trv-wood-dark)) !important;
-  border-bottom: 3px solid var(--trv-border) !important;
-  color: #fef3c7 !important;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35) !important;
+/* Üst & Alt Çubuklar */
+header, .top-hud, .app-header, .bottom-nav, nav.nav-bar {
+  background: linear-gradient(180deg, #211b29 0%, #120f18 100%) !important;
+  border-color: var(--mu-border) !important;
+  color: var(--mu-ink) !important;
 }
 
-/* ==========================================================================
-   TÜM ANA PANELLER (Sefer, Raporlar, Dünya Haritası, Divan dahil) -> PARŞÖMEN
-   ========================================================================== */
+/* TÜM PANELLER (Eski + Yeni + Divan/Konsey + Harita) -> TEK OBSİDYEN ALTIN */
 .ornate-panel,
 .outpost-banner,
-.mu-stat-card,
 .rep-card,
 .exp-item-card,
 .market-row,
@@ -53,19 +48,19 @@ header, .top-hud, .app-header {
 .divan-panel,
 .divan-card,
 #tabSefer > section,
+#tabSefer > div:not(.hidden):not(#toastHost):not(#eventPillsRow),
 #tabKoy > section,
-#kPane_world > .ornate-panel,
-#kPane_world > div:not(.tab-pills):not(#continentMapWrap),
+#tabKahraman > section,
 #tabDivan > section,
 #tabDivan > div:not(.tab-pills) {
-  background: linear-gradient(180deg, var(--trv-parchment) 0%, var(--trv-parchment-2) 100%) !important;
-  border: 2px solid var(--trv-border) !important;
-  border-radius: 8px !important;
-  color: var(--trv-ink) !important;
-  box-shadow: 0 3px 0 var(--trv-border-dark), inset 0 1px 0 rgba(255, 255, 255, 0.65) !important;
+  background: linear-gradient(180deg, var(--mu-panel-top) 0%, var(--mu-panel-bot) 100%) !important;
+  border: 1.5px solid var(--mu-border) !important;
+  border-radius: 7px !important;
+  color: var(--mu-ink) !important;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(245, 196, 81, 0.14) !important;
 }
 
-/* Panel İçi Alt Kutular (Otomatik Zincirleme, Toplama Filtresi, Divan satırları) */
+/* Alt Kutular & Filtreler & Konsey Satırları */
 .filter-box,
 .chain-box,
 .sub-card,
@@ -73,326 +68,367 @@ header, .top-hud, .app-header {
 .divan-row,
 .courier-card,
 .courier-row,
-#tabSefer .ornate-panel > div[style*="background"],
+.trv-field-card,
+.trv-craft-row,
+.trv-adv-card,
+.mu-stat-card,
 #tabDivan [class*="card"],
 #tabDivan [class*="row"],
 #tabDivan [class*="box"],
 #tabDivan [class*="item"] {
-  background: var(--trv-parchment-soft) !important;
-  border: 1.5px solid var(--trv-border) !important;
+  background: linear-gradient(180deg, var(--mu-inset-hi) 0%, var(--mu-inset) 100%) !important;
+  border: 1px solid var(--mu-border-dim) !important;
   border-radius: 6px !important;
-  color: var(--trv-ink) !important;
+  color: var(--mu-ink) !important;
 }
 
-/* Panel Başlıkları: Koyu Meşe Şerit */
+/* Panel Başlıkları */
 .panel-head, .m-head, .sec-head {
-  background: linear-gradient(180deg, var(--trv-wood-light), var(--trv-wood-mid)) !important;
-  color: #fef3c7 !important;
-  padding: 6px 10px !important;
+  background: linear-gradient(180deg, #2d2336 0%, #1d1624 100%) !important;
+  color: var(--mu-gold) !important;
+  padding: 6px 9px !important;
   border-radius: 5px !important;
   margin: -2px -2px 8px -2px !important;
-  border: 1px solid var(--trv-border-dark) !important;
+  border-bottom: 1px solid var(--mu-border) !important;
   font-weight: 800 !important;
 }
-.panel-head *, .m-head *, .sec-head * {
-  color: #fef3c7 !important;
-}
-.panel-head small, .m-head small, .panel-head .gold {
-  color: #fde68a !important;
-}
+.panel-head small, .m-head small { color: #e2d5bc !important; }
 
-/* ==========================================================================
-   RAPOR KARTLARI KONTRAST DÜZELTMESİ (Beyaz üstüne beyaz yazı fix)
-   ========================================================================== */
-.rep-card {
-  background: var(--trv-parchment-soft) !important;
-  border: 1.5px solid var(--trv-border) !important;
-  color: var(--trv-ink) !important;
+/* Metin Kontrastları */
+label, label span, .rep-text, .rep-body-col, .rep-compact-body {
+  color: var(--mu-ink) !important;
 }
-.rep-card .rep-title,
-.rep-compact-top,
-.rep-compact-top span {
-  color: #7c2d12 !important;
-  font-weight: 900 !important;
-  text-shadow: none !important;
-}
-.rep-card .rep-text,
-.rep-card .rep-body-col,
-.rep-compact-body {
-  color: var(--trv-ink) !important;
-  font-weight: 600 !important;
-  opacity: 1 !important;
-}
-.rep-card .rep-time,
-.rep-time {
-  color: var(--trv-ink-muted) !important;
-  font-weight: 700 !important;
-}
-.rep-card.golden .rep-title { color: #b45309 !important; }
-.rep-card.flee .rep-title   { color: #b91c1c !important; }
-.rep-card.win .rep-title    { color: #166534 !important; }
+.muted, .rep-time { color: var(--mu-muted) !important; }
+.gold  { color: var(--mu-gold) !important; font-weight: 800; }
+.exc   { color: var(--mu-exc) !important; font-weight: 800; }
+.red   { color: #f87171 !important; font-weight: 800; }
+.luck  { color: #38bdf8 !important; font-weight: 800; }
+.boss-c { color: #c084fc !important; font-weight: 800; }
 
-/* ==========================================================================
-   HARİTA ÜSTÜ KITA NABZI BAR (Haraç / Kervan / Altın okunurluk fix)
-   ========================================================================== */
+.rep-card .rep-title { color: var(--mu-gold) !important; font-weight: 900 !important; }
+.rep-card.golden .rep-title { color: #fde047 !important; }
+.rep-card.flee .rep-title   { color: #f87171 !important; }
+.rep-card.win .rep-title    { color: #4ade80 !important; }
+
+/* Kıta Nabzı Barı */
 #continentPulseBar {
-  background: linear-gradient(180deg, var(--trv-wood-mid), var(--trv-wood-dark)) !important;
-  border: 1.5px solid var(--trv-border) !important;
+  background: #14101b !important;
+  border: 1px solid var(--mu-border) !important;
   border-radius: 6px !important;
   padding: 6px 8px !important;
-  color: #fef3c7 !important;
-}
-#continentPulseBar span { color: #e7dcc8 !important; font-weight: 700 !important; }
-#continentPulseBar .exc  { color: #86efac !important; }
-#continentPulseBar .gold { color: #fde047 !important; }
-#continentPulseBar .red  { color: #fca5a5 !important; }
-
-/* ==========================================================================
-   METİN RENKLERİ (Parşömen üstü net kontrast)
-   ========================================================================== */
-label, label span { color: var(--trv-ink) !important; font-weight: 700; }
-.muted { color: var(--trv-ink-muted) !important; }
-.gold  { color: #9a3412 !important; font-weight: 800; }
-.exc   { color: #15803d !important; font-weight: 800; }
-.red   { color: var(--trv-red) !important; font-weight: 800; }
-.luck  { color: #0369a1 !important; font-weight: 800; }
-.boss-c { color: #7e22ce !important; font-weight: 800; }
-
-/* Koyu Zeminli Alanlardaki Metinler (Header, Kaynak Barı, Alt HUD) */
-header .gold, .top-hud .gold, .trv-res-bar .gold { color: #fde68a !important; }
-header .muted, .top-hud .muted { color: #d6c5a9 !important; }
-
-/* Alt Durum Çubuğu (CAN / RUH / AZAMİ SEVİYE) */
-#expTxt, #grBuffLine {
-  color: #fde68a !important;
-  font-weight: 800 !important;
+  color: var(--mu-ink) !important;
 }
 
-/* ==========================================================================
-   TRAVIAN TARZI 3D BUTONLAR
-   ========================================================================== */
+/* Butonlar (MU Online Antik Bronz & Kızıl/Altın CTA) */
 .g-btn {
-  background: linear-gradient(180deg, #f8edd6 0%, #dcc393 100%) !important;
-  color: var(--trv-ink) !important;
-  border: 1.5px solid var(--trv-border-dark) !important;
-  border-radius: 6px !important;
-  box-shadow: 0 2px 0 var(--trv-border-dark), inset 0 1px 0 rgba(255,255,255,0.75) !important;
+  background: linear-gradient(180deg, #32283a 0%, #201926 100%) !important;
+  color: var(--mu-ink) !important;
+  border: 1px solid var(--mu-border) !important;
+  border-radius: 5px !important;
   font-weight: 800 !important;
-  transition: transform 0.08s ease;
+  box-shadow: 0 2px 0 #09070c !important;
 }
-.g-btn:active:not(:disabled) {
-  transform: translateY(2px);
-  box-shadow: none !important;
+.g-btn.gold-cta {
+  background: linear-gradient(180deg, #b8822a 0%, #7d5316 100%) !important;
+  color: #fff8e7 !important;
+  border-color: #eab308 !important;
 }
-.g-btn.gold-cta, .g-btn.exc-btn {
-  background: linear-gradient(180deg, var(--trv-green-hi) 0%, var(--trv-green-lo) 100%) !important;
-  color: #ffffff !important;
-  border-color: #365314 !important;
-  box-shadow: 0 2px 0 #365314, inset 0 1px 0 rgba(255,255,255,0.4) !important;
-  text-shadow: 0 1px 1px rgba(0,0,0,0.45);
+.g-btn.exc-btn {
+  background: linear-gradient(180deg, #16a34a 0%, #14532d 100%) !important;
+  color: #f0fdf4 !important;
+  border-color: #4ade80 !important;
 }
 .g-btn.cyan {
-  background: linear-gradient(180deg, #38bdf8 0%, #0284c7 100%) !important;
-  color: #ffffff !important;
-  border-color: #075985 !important;
-  box-shadow: 0 2px 0 #075985 !important;
+  background: linear-gradient(180deg, #0284c7 0%, #0c4a6e 100%) !important;
+  color: #f0f9ff !important;
+  border-color: #38bdf8 !important;
 }
 .g-btn.danger, .g-btn.flee-btn {
-  background: linear-gradient(180deg, #ef4444 0%, #b91c1c 100%) !important;
-  color: #ffffff !important;
-  border-color: #7f1d1d !important;
-  box-shadow: 0 2px 0 #7f1d1d !important;
+  background: linear-gradient(180deg, var(--mu-crimson-hi) 0%, var(--mu-crimson-lo) 100%) !important;
+  color: #fff !important;
+  border-color: #f87171 !important;
 }
 .g-btn.boss-cta {
-  background: linear-gradient(180deg, #a855f7 0%, #6b21a8 100%) !important;
-  color: #ffffff !important;
-  border-color: #4c1d95 !important;
-  box-shadow: 0 2px 0 #4c1d95 !important;
+  background: linear-gradient(180deg, #9333ea 0%, #581c87 100%) !important;
+  color: #fff !important;
+  border-color: #c084fc !important;
 }
-.g-btn:disabled {
-  opacity: 0.58 !important;
-  filter: grayscale(0.35);
-}
+.g-btn:disabled { opacity: 0.45 !important; }
 
-/* Alt Navigasyon ve Sekme Hapları */
-.bottom-nav, nav.nav-bar {
-  background: linear-gradient(180deg, var(--trv-wood-mid), var(--trv-wood-dark)) !important;
-  border-top: 3px solid var(--trv-border) !important;
-}
-.nav-tab { color: #d6c5a9 !important; }
-.nav-tab.active {
-  background: linear-gradient(180deg, rgba(140,198,63,0.28), rgba(77,124,15,0.38)) !important;
-  color: #fef08a !important;
-  border-radius: 6px !important;
-}
+/* Sekme Hapları & Alt Navigasyon */
 .tab-pill {
-  background: var(--trv-parchment-inset) !important;
-  color: var(--trv-ink) !important;
-  border: 1.5px solid var(--trv-border) !important;
-  border-radius: 6px !important;
+  background: #1a1522 !important;
+  color: var(--mu-muted) !important;
+  border: 1px solid var(--mu-border-dim) !important;
+  border-radius: 5px !important;
   font-weight: 800 !important;
 }
 .tab-pill.active {
-  background: linear-gradient(180deg, var(--trv-green-hi), var(--trv-green-lo)) !important;
-  color: #ffffff !important;
-  border-color: #365314 !important;
+  background: linear-gradient(180deg, #9c6b1f 0%, #63410e 100%) !important;
+  color: #fef3c7 !important;
+  border-color: #f5c451 !important;
 }
-
-/* Modal Pencere */
-#modalBox {
-  background: linear-gradient(180deg, var(--trv-parchment), var(--trv-parchment-2)) !important;
-  border: 3px solid var(--trv-wood-light) !important;
-  border-radius: 10px !important;
-  color: var(--trv-ink) !important;
-  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55) !important;
-}
-
-/* Savaş Günlüğü: Koyu Taş Kontrast */
-.mu-blue-log {
-  background: #231a12 !important;
-  border: 1.5px solid var(--trv-border-dark) !important;
-  color: #f3e6ca !important;
+.nav-tab { color: var(--mu-muted) !important; }
+.nav-tab.active {
+  background: linear-gradient(180deg, rgba(196,150,69,0.28), rgba(122,92,46,0.14)) !important;
+  color: var(--mu-gold) !important;
+  border: 1px solid var(--mu-border) !important;
   border-radius: 6px !important;
+}
+
+/* Modal & Savaş Logu */
+#modalBox {
+  background: linear-gradient(180deg, #1d1826 0%, #120f18 100%) !important;
+  border: 2px solid var(--mu-border-hi) !important;
+  border-radius: 8px !important;
+  color: var(--mu-ink) !important;
+}
+.mu-blue-log {
+  background: #0d0b12 !important;
+  border: 1px solid #352a40 !important;
+  color: #d6d0c4 !important;
 }
 .exp-prog-wrap {
-  background: #3a2a1c !important;
-  border: 1px solid var(--trv-border-dark) !important;
-  border-radius: 5px !important;
+  background: #0d0b12 !important;
+  border: 1px solid var(--mu-border-dim) !important;
 }
-.exp-prog-pct { color: #ffffff !important; text-shadow: 0 1px 2px #000 !important; }
-
-/* Envanter & Ekipman Hücreleri */
-.inv-cell, .eq-box {
-  background: #dfd0ae !important;
-  border: 1.5px solid var(--trv-border) !important;
-  border-radius: 6px !important;
+.exp-prog-fill.goldhp {
+  background: linear-gradient(90deg, #b45309 0%, #f59e0b 50%, #fde047 100%) !important;
 }
-.inv-cell.has-it { background: #e9dcc0 !important; }
 
 /* ==========================================================================
-   YENİ TRAVIAN MODÜLLERİ: ÜST KAYNAK ÇUBUĞU, ALANLAR, ATÖLYE & MACERALAR
+   GOLDEN MOB PARLAK ALTIN ADI & KARTI
+   ========================================================================== */
+.golden-mob-name {
+  color: #fde047 !important;
+  font-weight: 900 !important;
+  text-shadow: 0 0 8px rgba(250, 204, 21, 0.85), 0 0 16px rgba(245, 158, 11, 0.55) !important;
+}
+.exp-item-card.golden-fight {
+  border-color: #facc15 !important;
+  box-shadow: 0 0 14px rgba(250, 204, 21, 0.35) !important;
+}
+
+/* ==========================================================================
+   2 SÜTUNLU KUŞANILAN EKİPMAN TABLOSU & SEMBOLSÜZ METİN ENVANTER
+   ========================================================================== */
+.mu-eq-table-wrap { width: 100%; }
+.mu-eq-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 5px;
+  table-layout: fixed;
+}
+.mu-eq-td {
+  background: #14101c;
+  border: 1px solid var(--mu-border-dim);
+  border-radius: 5px;
+  padding: 6px 7px;
+  cursor: pointer;
+  vertical-align: top;
+  transition: border-color 0.15s ease;
+}
+.mu-eq-td.filled { border-color: var(--mu-border); background: #1a1524; }
+.mu-eq-td:active { transform: scale(0.98); }
+.mu-eq-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  margin-bottom: 2px;
+}
+.mu-eq-lbl {
+  font-size: 9px;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  color: var(--mu-muted);
+  font-weight: 800;
+}
+.mu-eq-empty { font-size: 10px; color: #5c5369; font-style: italic; }
+.mu-eq-val {
+  font-size: 11px;
+  font-weight: 800;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Sembolsüz 2 Sütunlu Envanter Listesi */
+.mu-inv-text-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 5px;
+}
+.mu-inv-row {
+  background: #16121e;
+  border: 1px solid var(--mu-border-dim);
+  border-radius: 5px;
+  padding: 7px 8px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 5px;
+  cursor: pointer;
+  min-width: 0;
+}
+.mu-inv-row:active { transform: scale(0.98); }
+.mu-inv-nm {
+  font-size: 11px;
+  font-weight: 800;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+}
+.mu-inv-badges { display: flex; align-items: center; gap: 3px; flex-shrink: 0; }
+.mu-qty-pill {
+  background: #282136;
+  color: #cbd5e1;
+  border: 1px solid #473c5e;
+  font-size: 9.5px;
+  font-weight: 800;
+  padding: 1px 5px;
+  border-radius: 4px;
+}
+.mu-plus-pill {
+  font-size: 9.5px;
+  font-weight: 900;
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: #252033;
+  color: #93c5fd;
+  border: 1px solid #3b82f6;
+}
+.mu-plus-pill.p7, .mu-plus-pill.p8 { background: #3b2a0d; color: #fbbf24; border-color: #d97706; }
+.mu-plus-pill.p9, .mu-plus-pill.p10 { background: #4a3208; color: #fde047; border-color: #facc15; box-shadow: 0 0 6px rgba(250,204,21,0.5); }
+.mu-plus-pill.p11 { background: linear-gradient(90deg, #b45309, #eab308); color: #fff; border-color: #fef08a; box-shadow: 0 0 10px rgba(254,240,138,0.85); }
+
+/* +0'dan +11'e Işıldayan MU Online Eşya İsim Renkleri */
+.mu-norm-name { color: #e5e7eb; }
+.mu-exc-name  { color: #4ade80; text-shadow: 0 0 5px rgba(74, 222, 128, 0.35); }
+.mu-norm-name.mu-p3 { color: #7dd3fc; }
+.mu-norm-name.mu-p7 { color: #fbbf24; text-shadow: 0 0 6px rgba(251, 191, 36, 0.45); }
+.mu-exc-name.mu-p7  { color: #86efac; text-shadow: 0 0 7px rgba(250, 204, 21, 0.55); }
+.mu-p9  { color: #fde047 !important; text-shadow: 0 0 8px rgba(253, 224, 71, 0.75), 0 0 14px rgba(245, 158, 11, 0.45) !important; }
+.mu-p10 { color: #fef08a !important; animation: muGlow10 2s ease-in-out infinite; }
+.mu-p11 { color: #ffffff !important; animation: muGlow11 1.4s ease-in-out infinite; }
+
+.cell-p7  { border-color: #b45309 !important; }
+.cell-p9  { border-color: #eab308 !important; box-shadow: inset 0 0 8px rgba(250,204,21,0.18); }
+.cell-p11 { border-color: #fef08a !important; box-shadow: 0 0 10px rgba(250,204,21,0.45), inset 0 0 10px rgba(254,240,138,0.28) !important; }
+
+@keyframes muGlow10 {
+  0%, 100% { text-shadow: 0 0 7px #facc15, 0 0 14px #d97706; }
+  50%      { text-shadow: 0 0 12px #fef08a, 0 0 22px #f59e0b; }
+}
+@keyframes muGlow11 {
+  0%, 100% { text-shadow: 0 0 6px #fef08a, 0 0 14px #facc15, 0 0 24px #ea580c; }
+  50%      { text-shadow: 0 0 10px #ffffff, 0 0 20px #fde047, 0 0 32px #f59e0b; }
+}
+
+/* ==========================================================================
+   KLASİK MU ONLINE STAT EKRANI & KIRMIZI + BUTONLARI
+   ========================================================================== */
+.mu-stat-card {
+  padding: 9px 10px !important;
+  margin-bottom: 6px !important;
+  border-left: 3px solid #dc2626 !important;
+}
+.mu-stat-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.mu-stat-code {
+  display: inline-block;
+  background: #3a1216;
+  color: #fca5a5;
+  border: 1px solid #dc2626;
+  font-size: 10px;
+  font-weight: 900;
+  padding: 1px 5px;
+  border-radius: 3px;
+  margin-right: 3px;
+}
+.mu-stat-title { font-size: 11.5px; color: var(--mu-muted); font-weight: 700; }
+.mu-stat-num   { font-size: 13px; color: #ffffff; font-weight: 900; }
+.mu-stat-derived { font-size: 10px; color: var(--mu-muted); margin-top: 4px; }
+.mu-stat-btns { display: flex; gap: 4px; }
+
+.st-add, .st-add.mu-red-btn {
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  min-width: 30px;
+  padding: 4px 7px !important;
+  border-radius: 4px !important;
+  background: linear-gradient(180deg, #ef4444 0%, #991b1b 100%) !important;
+  color: #ffffff !important;
+  border: 1px solid #fca5a5 !important;
+  font-size: 10.5px !important;
+  font-weight: 900 !important;
+  cursor: pointer;
+  box-shadow: 0 2px 0 #450a0a !important;
+  user-select: none;
+}
+.st-add.mu-red-btn:active:not(.disabled) { transform: translateY(2px); box-shadow: none !important; }
+.st-add.mu-red-btn.disabled { opacity: 0.35 !important; cursor: not-allowed; filter: grayscale(0.5); }
+
+/* ==========================================================================
+   ÜST ELEMENT KAYNAK ÇUBUĞU, ALANLAR, ATÖLYE & KEŞİF SEFERLERİ
    ========================================================================== */
 .trv-res-bar {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
   gap: 5px;
   padding: 6px 8px;
-  background: linear-gradient(180deg, #3c2a1b 0%, #261a10 100%);
-  border-bottom: 2px solid var(--trv-border);
+  background: linear-gradient(180deg, #1a1523 0%, #100d16 100%);
+  border-bottom: 1.5px solid var(--mu-border);
   position: sticky;
   top: 0;
   z-index: 45;
-  box-shadow: 0 3px 8px rgba(0,0,0,0.3);
 }
 .trv-res-chip {
-  background: rgba(243, 230, 202, 0.12);
-  border: 1px solid rgba(217, 165, 92, 0.42);
-  border-radius: 6px;
+  background: #171320;
+  border: 1px solid var(--mu-border-dim);
+  border-radius: 5px;
   padding: 3px 5px;
   display: flex;
   flex-direction: column;
   align-items: center;
-  color: #fef3c7;
+  color: var(--mu-ink);
   cursor: pointer;
 }
-.trv-res-top {
-  display: flex;
-  align-items: center;
-  gap: 3px;
-  font-size: 11px;
-  font-weight: 900;
-}
-.trv-res-rate {
-  font-size: 8.5px;
-  color: #a3e635;
-  font-weight: 700;
-}
-.trv-res-mini-bar {
-  width: 100%;
-  height: 3px;
-  background: rgba(0,0,0,0.45);
-  border-radius: 2px;
-  margin-top: 2px;
-  overflow: hidden;
-}
-.trv-res-mini-fill {
-  height: 100%;
-  background: linear-gradient(90deg, #84cc16, #eab308);
-}
+.trv-res-top { display: flex; align-items: center; gap: 3px; font-size: 11px; font-weight: 900; }
+.trv-res-rate { font-size: 8.5px; color: #4ade80; font-weight: 700; }
+.trv-res-mini-bar { width: 100%; height: 3px; background: #09070c; border-radius: 2px; margin-top: 2px; overflow: hidden; }
+.trv-res-mini-fill { height: 100%; background: linear-gradient(90deg, #d97706, #fde047); }
 
-.trv-fields-grid {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 7px;
-  margin-top: 6px;
-}
-.trv-field-card {
-  background: linear-gradient(180deg, #fbf3e1 0%, #ead8b2 100%);
-  border: 2px solid var(--trv-border);
-  border-radius: 8px;
-  padding: 8px;
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-.trv-field-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 4px;
-}
-.trv-field-badge {
-  background: var(--trv-wood-mid);
-  color: #fde68a;
-  font-size: 9.5px;
-  font-weight: 900;
-  padding: 2px 6px;
-  border-radius: 10px;
-  border: 1px solid var(--trv-border);
-}
-.trv-field-name { font-size: 11px; font-weight: 900; color: var(--trv-ink); }
-.trv-field-meta { font-size: 9.5px; color: var(--trv-ink-muted); }
+.trv-fields-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; margin-top: 6px; }
+.trv-field-card { padding: 8px; display: flex; flex-direction: column; gap: 4px; }
+.trv-field-head { display: flex; align-items: center; justify-content: space-between; gap: 4px; }
+.trv-field-badge { background: #2c2138; color: var(--mu-gold); font-size: 9.5px; font-weight: 900; padding: 2px 6px; border-radius: 10px; border: 1px solid var(--mu-border); }
+.trv-field-name { font-size: 11px; font-weight: 900; color: var(--mu-ink); }
+.trv-field-meta { font-size: 9.5px; color: var(--mu-muted); }
 
 .trv-craft-tabs { display: flex; gap: 5px; margin-bottom: 7px; }
 .trv-craft-list { display: flex; flex-direction: column; gap: 6px; }
-.trv-craft-row {
-  background: #fbf3e1;
-  border: 1.5px solid var(--trv-border);
-  border-radius: 7px;
-  padding: 7px 8px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-}
+.trv-craft-row { padding: 7px 8px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .trv-craft-info { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
-.trv-craft-title { font-size: 11px; font-weight: 900; color: var(--trv-ink); }
-.trv-craft-cost  { font-size: 9.5px; color: var(--trv-ink-muted); }
+.trv-craft-title { font-size: 11px; font-weight: 900; color: var(--mu-gold); }
+.trv-craft-cost { font-size: 9.5px; color: var(--mu-muted); }
 
-.trv-adv-grid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 6px;
-  margin-top: 6px;
-}
+.trv-adv-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 6px; }
 @media (max-width: 380px) { .trv-adv-grid { grid-template-columns: 1fr; } }
-.trv-adv-card {
-  background: linear-gradient(180deg, #fbf3e1 0%, #ead8b2 100%);
-  border: 1.5px solid var(--trv-border);
-  border-radius: 7px;
-  padding: 7px;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  gap: 5px;
-  text-align: center;
-}
-.trv-adv-card h4 { margin: 0; font-size: 11px; font-weight: 900; color: var(--trv-ink); }
-.trv-adv-desc { font-size: 9px; color: var(--trv-ink-muted); line-height: 1.3; }
+.trv-adv-card { padding: 7px; display: flex; flex-direction: column; justify-content: space-between; gap: 5px; text-align: center; }
+.trv-adv-card h4 { margin: 0; font-size: 11px; font-weight: 900; color: var(--mu-gold); }
+.trv-adv-desc { font-size: 9px; color: var(--mu-muted); line-height: 1.3; }
 .trv-adv-active {
-  background: linear-gradient(180deg, #fef9c3 0%, #fde68a 100%);
-  border: 2px solid #b45309;
-  border-radius: 8px;
+  background: linear-gradient(180deg, #2b2113 0%, #1c150c 100%);
+  border: 1.5px solid #eab308;
+  border-radius: 6px;
   padding: 9px;
   display: flex;
   flex-direction: column;
